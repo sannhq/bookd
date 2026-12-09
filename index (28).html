@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta id="tc" name="theme-color" content="#f3f5f1"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Lora:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;700&family=Libre+Baskerville:wght@400;700&family=Cinzel:wght@500;600&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet"><title>Pustaka</title><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Literata:wght@400;600&family=Merriweather:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+<script>if(typeof ePub=="undefined")document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/epub.js/0.3.88/epub.min.js"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<style>
+:root{--bg:#f3f5f1;--card:#fff;--ink:#16201b;--mut:#76827b;--ac:#2d6a58;--acs:#d6e9e0;--ln:#e2e8e3}
+@media(prefers-color-scheme:dark){:root{--bg:#101612;--card:#18211c;--ink:#eaf1ec;--mut:#8b998f;--ac:#7cc4aa;--acs:#223a30;--ln:#26322b}}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+html,body{overscroll-behavior:none;overscroll-behavior-x:none}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb,'DM Sans',system-ui,sans-serif)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.serif,h1,h2,h3{font-family:var(--fh,Newsreader,Georgia,serif);font-weight:600;letter-spacing:-.01em}
+svg.lucide{width:20px;height:20px}
+#view{padding:calc(env(safe-area-inset-top) + 22px) 20px 140px;min-height:100vh;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes sh{to{background-position:-200% 0}}
+.mut{color:var(--mut)}.lb{font-size:12px;color:var(--mut);display:block}
+.cv{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:1px solid var(--ln);background:var(--ln);display:block}
+.ph{display:flex;align-items:flex-end;padding:10px;color:#fff;font:600 12px Newsreader,serif;overflow:hidden;line-height:1.2}
+.btn{flex:1;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:var(--bg);border-radius:99px;padding:14px 20px;font-weight:700;transition:transform .15s}
+.btn:active{transform:scale(.96)}.btn2{background:var(--acs);color:var(--ac)}
+.ic{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;flex:none;transition:background .2s}.ic:active{background:var(--ln)}
+.chip{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);font-size:13px;transition:.2s;background:var(--card)}.chip.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.in{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:4px 0 12px;color:var(--ink);font:inherit;outline:0}.in:focus{border-color:var(--ac)}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.srch{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:99px;padding:0 16px;margin-bottom:6px;color:var(--mut)}
+.srch input{flex:1;padding:14px 0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:14px;min-width:0}
+.bar{height:4px;border-radius:4px;background:var(--ln);overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .5s}
+.t{font-weight:700;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px calc(50% - 28vw);margin:0 -20px;scrollbar-width:none}.car::-webkit-scrollbar{display:none}
+.ci{flex:none;width:56vw;scroll-snap-align:center;padding:0 6px;will-change:transform}
+.bk{animation:in .4s both}.rel{position:relative;transition:transform .15s}.rel:active{transform:scale(.97)}
+.ck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#0006;border:2px solid #fff;display:grid;place-items:center;color:transparent;transition:.2s}.ck.on{background:var(--ac);color:#fff}.ck svg{width:14px;height:14px}
+.dn{position:absolute;left:6px;bottom:6px;background:#000a;color:#fff;font-size:9px;padding:2px 7px;border-radius:9px}
+.rack{display:flex;gap:4px;align-items:flex-end;padding:0 8px;border-bottom:8px solid color-mix(in srgb,var(--mut) 40%,transparent);margin-bottom:24px}
+.sp{flex:1;max-width:44px;border-radius:3px 3px 0 0;color:#fff;padding:10px 0;display:flex;justify-content:center;overflow:hidden;transition:transform .2s}.sp span{writing-mode:vertical-rl;font:600 11px Newsreader,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp.on{transform:translateY(-12px);outline:2px solid var(--ac)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 20px;border:2px dashed var(--ln);border-radius:28px;background:var(--card);color:var(--mut)}.drop svg{width:40px;height:40px;color:var(--ac)}.drop b{color:var(--ink)}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border-bottom:1px solid var(--ln);text-align:left;transition:background .2s}.row small{margin-left:auto;color:var(--mut)}.row.red{color:#d0453a}
+.ck2{width:22px;height:22px;border-radius:7px;border:2px solid var(--ln);display:grid;place-items:center;color:transparent;flex:none}.row.on .ck2{background:var(--ac);border-color:var(--ac);color:#fff}.ck2 svg{width:14px;height:14px}
+.stk{display:flex}.stk>div{width:44px;margin-right:-16px}
+.av{width:52px;height:52px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;object-fit:cover}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}.dot.idle{background:#3fae7a}.dot.busy{background:#e0a52c;animation:sh 1s infinite}.dot.err{background:#d0453a}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;color:var(--mut)}
+.cd{aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-size:12px;background:var(--ln);color:var(--ink);transition:transform .15s}.cd:active{transform:scale(.9)}
+.cd.l1{background:color-mix(in srgb,var(--ac) 25%,var(--card))}.cd.l2{background:color-mix(in srgb,var(--ac) 50%,var(--card))}.cd.l3{background:color-mix(in srgb,var(--ac) 75%,var(--card));color:#fff}.cd.l4{background:var(--ac);color:var(--bg)}
+.cd.sel{outline:2px solid var(--ink);outline-offset:1px}.cd.e{background:none}
+.sk{border-radius:16px;background:var(--ln);animation:sh 1.2s infinite}
+#dock{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:66px;border-radius:33px;background:var(--card);border:1px solid var(--ln);display:flex;align-items:center;justify-content:space-around;z-index:30}
+.dk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mut);padding:7px 12px;border-radius:22px;transition:.25s}.dk.on{color:var(--ac);background:var(--acs)}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--bg);margin-top:-30px;border:2px solid var(--card);display:grid;place-items:center;transition:transform .2s}.fab:active{transform:scale(.88) rotate(90deg)}.fab svg{width:26px;height:26px}
+.fb{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--ink);color:var(--bg);border-radius:26px;display:flex;align-items:center;padding:8px 8px 8px 18px;z-index:40;animation:up .3s}.fb span{flex:1;font-size:13px}
+.bb{display:flex;flex-direction:column;align-items:center;font-size:10px;padding:4px 10px;gap:2px}
+#ov{display:none;position:fixed;inset:0;background:#0007;z-index:65;align-items:flex-end;animation:in .2s}#ov.ov{display:flex}#ov.c{align-items:center;justify-content:center}
+.sh{background:var(--card);width:100%;border-radius:28px 28px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:86vh;overflow:auto;animation:up .3s cubic-bezier(.2,.8,.2,1)}#ov.c .sh{width:88%;border-radius:26px;padding-bottom:22px}
+#toasts{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:70;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-size:13px;animation:up .3s;transition:.3s}.toast.out{opacity:0;transform:translateY(10px)}
+#rd{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#fff;color:#1c1c1c;--pg:#fff;transition:background .3s,color .3s;overscroll-behavior:none;touch-action:pan-y}#rd.hidden{display:none}
+#rtop{display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;position:absolute;top:0;left:0;right:0;z-index:5;background:var(--pg);font-size:13px;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+#rsw{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 36px);z-index:5;padding:22px 22px 8px;background:var(--pg);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+#rd.off #rtop{transform:translateY(-100%);opacity:0;pointer-events:none}#rd.off #rsw{transform:translateY(50%);opacity:0;pointer-events:none}
+#rsc{width:100%;accent-color:var(--ac)}
+#rft{height:calc(env(safe-area-inset-bottom) + 36px);padding-bottom:env(safe-area-inset-bottom);font-size:12px;opacity:.65;width:100%;flex:none}
+#rv{flex:1;min-height:0;position:relative;perspective:1600px;margin-top:calc(env(safe-area-inset-top) + 14px);overflow:hidden}
+.pgf{position:absolute;inset:0;transform-origin:left center;background:var(--pg);border-right:1px solid var(--ln);z-index:3;pointer-events:none;opacity:0}
+/* ===== Anotasi: stabilo, menu seleksi, pita bookmark ===== */
+.sw{width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid #0002;flex:none;transition:transform .15s,box-shadow .15s}.sw:active{transform:scale(.82)}.sw.cur{border-color:#fff;box-shadow:0 0 0 2.5px var(--c)}
+#rv svg *{pointer-events:none!important}
+#smn{position:fixed;z-index:8;left:0;top:0;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:99px;background:#222826;color:#fff;border:1px solid #ffffff22;opacity:0;pointer-events:none;transform:translate(-50%,10px) scale(.82);transform-origin:50% 100%;transition:opacity .16s,transform .26s cubic-bezier(.2,1.25,.35,1);-webkit-user-select:none;user-select:none}
+#smn.bl{transform-origin:50% 0}
+#smn.on{opacity:1;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+#smn .smc{position:absolute;left:calc(50% + var(--dx,0px));bottom:-5px;width:13px;height:13px;background:#222826;transform:translateX(-50%) rotate(45deg);border-radius:3px;z-index:-1}
+#smn.bl .smc{bottom:auto;top:-5px}
+#smn i.sep{width:1px;height:22px;background:#ffffff30;margin:0 2px}
+#smn .smb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:background .15s}#smn .smb:active{background:#ffffff26}#smn .smb svg{width:19px;height:19px}
+#smn .del{display:none;color:#ff8b82}#smn.hm .del{display:grid}
+#smn.on .sw{animation:swin .32s cubic-bezier(.2,1.4,.4,1) both}
+#smn.on .sw:nth-child(2){animation-delay:.03s}#smn.on .sw:nth-child(3){animation-delay:.06s}#smn.on .sw:nth-child(4){animation-delay:.09s}#smn.on .sw:nth-child(5){animation-delay:.12s}
+@keyframes swin{from{opacity:0;transform:scale(.3)}}
+@keyframes pop{from{opacity:0;transform:scale(.86) translateY(-6px)}}
+@keyframes rsw{0%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+#rib{position:absolute;top:0;right:22px;width:28px;height:calc(env(safe-area-inset-top) + 64px);z-index:4;transform:translateY(-105%);transition:transform .55s cubic-bezier(.34,1.7,.5,1);pointer-events:none;}
+#rib.on{transform:none;pointer-events:auto}
+#rib i{display:block;width:100%;height:100%;transform-origin:50% 0;background:#c53a31;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+#rib.on i{animation:rsw .9s .2s ease-out}
+#rmn{position:absolute;inset:0;z-index:9;display:none}#rmn.on{display:block}
+.rmp{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 54px);min-width:236px;background:var(--pg);color:inherit;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:18px;padding:6px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);transform-origin:top right;animation:pop .22s cubic-bezier(.2,1.2,.3,1)}
+.rmi{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;text-align:left;font-size:14px}.rmi:active{background:color-mix(in srgb,currentColor 10%,transparent)}.rmi small{margin-left:auto;opacity:.55}
+/* ===== TTS mini-player & Translate card ===== */
+#rd.tts #rsw{display:none}
+#rtts{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 44px);z-index:6;display:none;padding:10px 12px 11px;border-radius:26px;background:var(--pg);border:1px solid color-mix(in srgb,currentColor 14%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+#rd.tts #rtts{display:block}
+.ttsr{display:flex;align-items:center;gap:6px}.ttsr+.ttsr{margin-top:8px}
+.ttsb{width:48px;height:48px;border-radius:50%;background:var(--ac);color:var(--bg);display:grid;place-items:center;flex:none;transition:transform .15s}.ttsb:active{transform:scale(.9)}.ttsb svg{width:22px;height:22px}
+.ttssel,.trsel{min-width:0;height:36px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:12px;outline:0}
+.ttssel{flex:1;margin-left:4px}.trsel{max-width:46%;height:32px}
+.ttssel option,.ttssel optgroup,.trsel option{color:#16201b;background:#fff}
+.ttsi{font-size:11px;opacity:.6;min-width:40px;font-variant-numeric:tabular-nums}
+.tc{flex:1;padding:6px 0;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:12px;text-align:center;transition:.2s}.tc.on{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
+#trc{position:absolute;left:12px;right:12px;z-index:7;display:none;max-height:46vh;overflow:auto;padding:8px 12px 14px;border-radius:22px;background:var(--pg);color:inherit;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);animation:pop .22s cubic-bezier(.2,1.2,.3,1)}
+#trc.on{display:block}
+#trc.top{top:calc(env(safe-area-inset-top) + 58px);transform-origin:top center}
+#trc.bot{bottom:calc(env(safe-area-inset-bottom) + 48px);transform-origin:bottom center}
+#rd.tts #trc.bot{bottom:calc(env(safe-area-inset-bottom) + 166px)}
+.trq{margin:6px 0 10px;padding-left:9px;border-left:3px solid var(--ac);font-size:12px;line-height:1.45;opacity:.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#trout{font:500 17px/1.55 Newsreader,Georgia,serif;white-space:pre-wrap;word-break:break-word}
+@media(max-width:420px){#smn{gap:4px;padding:7px 9px}#smn .sw{width:24px;height:24px}#smn .smb{width:32px;height:32px}#smn i.sep{margin:0 1px}}
+:root{--sec:#7fb89f}
+#apg{position:fixed;inset:0;z-index:62;background:var(--bg);color:var(--ink);overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 20px 48px;display:none}#apg.on{display:block;animation:in .25s}
+.apb{width:100%;display:flex;align-items:center;gap:14px;margin-top:12px;padding:16px 18px;border-radius:24px;color:var(--bg);background:var(--ac);border:none;transition:transform .15s}.apb:active{transform:scale(.97)}
+.apbi{width:42px;height:42px;border-radius:14px;background:#ffffff33;display:grid;place-items:center;flex:none}
+.apl{font-size:11px;letter-spacing:.16em;font-weight:700;color:var(--mut);margin:26px 2px 10px}
+.apg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.apc{position:relative;text-align:left;border:2px solid transparent;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;border:2px solid var(--ln);transition:transform .15s}.apc:active{transform:scale(.96)}
+.apm{display:flex;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--ln)}.cap{width:100%;max-width:44px;height:16px;border-radius:99px;display:block}
+.apk{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;transition:opacity .2s}.apk svg{width:14px;height:14px}
+.fc{background:var(--card);border:2px solid var(--ln);border-radius:20px;padding:14px;text-align:left;transition:.2s}.fc.on{border-color:var(--ac)}.fc:active{transform:scale(.97)}
+.tgl{width:50px;height:30px;border-radius:99px;background:var(--ln);position:relative;transition:.2s;flex:none}.tgl i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--card);transition:.2s;border:none}.tgl.on{background:var(--ac)}.tgl.on i{left:23px}
+/* ===== Batch 2: Kamus cepat, Reading Ruler, Ambient mixer ===== */
+#dic{position:absolute;left:0;top:0;z-index:8;width:min(304px,calc(100vw - 24px));max-height:40vh;overflow:auto;padding:12px 14px 13px;border-radius:18px;background:var(--pg);color:inherit;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);opacity:0;pointer-events:none;transform:translateY(6px) scale(.96);transition:opacity .16s,transform .22s cubic-bezier(.2,1.2,.3,1)}
+#dic.on{opacity:1;pointer-events:auto;transform:none}
+.dch{display:flex;align-items:center;gap:8px}
+.dcw{font:600 20px/1.2 Newsreader,Georgia,serif;word-break:break-word}
+.dcp{font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dcs{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--bg);display:grid;place-items:center;flex:none;transition:transform .15s}.dcs:active{transform:scale(.88)}.dcs svg{width:17px;height:17px}
+.dcm{margin-top:8px;font-size:13.5px;line-height:1.45}
+.dcm+.dcm{margin-top:6px}
+.dcg{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--acs);color:var(--ac);padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.dcn{margin-top:8px;font-size:12.5px;line-height:1.45;opacity:.7}
+#rul{position:absolute;left:0;right:0;top:0;height:40px;z-index:4;display:none;pointer-events:none;background:var(--rulb,#ffc83a3d);border-top:1px solid var(--rull,#e0a52c55);border-bottom:1px solid var(--rull,#e0a52c55)}
+#rul.on{display:block}
+#rul .rulh{position:absolute;right:0;top:-8px;bottom:-8px;width:58px;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;cursor:grab}
+#rul .rulh i{display:block;width:24px;height:16px;border-top:3px solid currentColor;border-bottom:3px solid currentColor;opacity:.4;border-radius:2px;position:relative}
+#rul .rulh i::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:currentColor;border-radius:2px}
+.amo{gap:14px}
+.amo b{display:block;font-size:14px}.amo .mut{font-size:11.5px;display:block;margin-top:1px}
+.amo .ico{width:40px;height:40px;border-radius:13px;background:var(--acs);color:var(--ac);display:grid;place-items:center;flex:none}
+.amo .ck2{margin-left:auto}
+/* ===== Batch 3: filter pustaka, modal tamat, rating ===== */
+.pills{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 18px;padding:0 20px 2px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}.pills .chip{flex:none;white-space:nowrap}
+.fnh{position:relative;height:108px;display:grid;place-items:center;overflow:hidden;margin:-6px -8px 6px}
+.fnh .bd{width:70px;height:70px;border-radius:50%;background:var(--ac);color:var(--bg);display:grid;place-items:center;border:none;animation:bpop .65s cubic-bezier(.2,1.5,.4,1) both}
+.fnh .bd svg{width:34px;height:34px}
+.fnh .cf{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:cfl 2.4s ease-in forwards}
+@keyframes cfl{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(140px) rotate(560deg)}}
+@keyframes bpop{from{transform:scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fnh .cf{display:none}.fnh .bd{animation:none}}
+.rvr{display:flex;justify-content:center;gap:4px}
+.rvs{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:var(--mut);transition:transform .15s,color .15s}
+.rvs:active{transform:scale(.82)}
+.rvs svg{width:34px;height:34px;fill:none;transition:fill .15s}
+.rvs.on{color:#f5b82e}.rvs.on svg{fill:#f5b82e}
+.rvl{text-align:center;font-size:12.5px;color:var(--mut);height:18px;margin:2px 0 10px}
+</style></head><body>
+<div id="view"></div><nav id="dock"></nav><div id="ov" data-a="close"></div><div id="toasts"></div><div id="apg"></div>
+<input id="cf" type="file" accept="image/*" hidden>
+<div id="rd" class="hidden off"><div id="rtop"><button class="ic" data-a="rclose"><i data-lucide="chevron-left"></i></button><p id="rtt" class="flex-1 truncate serif px-1"></p><button class="ic" data-a="rsearch"><i data-lucide="search"></i></button><button class="ic" data-a="toc"><i data-lucide="list"></i></button><button class="ic" data-a="aa" style="font:700 16px Newsreader,serif">Aa</button><button class="ic" data-a="rmenu" aria-label="Menu"><i data-lucide="more-vertical"></i></button></div><div id="rv"></div><div id="rul"><div class="rulh" id="rulh" aria-label="Geser garis bantu"><i></i></div></div><div id="rsw"><input id="rsc" type="range" min="0" max="1000" value="0"></div><button id="rft" data-a="fcycle"></button><div id="rib" data-a="bmtoggle" aria-label="Bookmark aktif"><i></i></div><div id="smn"><button class="sw" data-a="hlc" data-i="yellow" style="--c:#ffd84a" aria-label="Kuning"></button><button class="sw" data-a="hlc" data-i="mint" style="--c:#6fdcab" aria-label="Hijau Mint"></button><button class="sw" data-a="hlc" data-i="sky" style="--c:#74c5f5" aria-label="Biru Langit"></button><button class="sw" data-a="hlc" data-i="pink" style="--c:#f6a5c9" aria-label="Pink Pastel"></button><button class="sw" data-a="hlc" data-i="violet" style="--c:#b79cf2" aria-label="Ungu"></button><i class="sep"></i><button class="smb" data-a="cmt" aria-label="Tambah Komentar"><i data-lucide="message-square-plus"></i></button><button class="smb" data-a="trn" aria-label="Translate"><i data-lucide="languages"></i></button><button class="smb" data-a="scopy" aria-label="Salin"><i data-lucide="copy"></i></button><button class="smb" data-a="sshare" aria-label="Share"><i data-lucide="share-2"></i></button><button class="smb del" data-a="hldel" aria-label="Hapus highlight"><i data-lucide="trash-2"></i></button><span class="smc"></span></div><div id="dic"></div><div id="rtts"></div><div id="trc"></div><div id="rmn" data-a="rmx"><div id="rmp" class="rmp"></div></div></div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBXkdUle1WjVQmhkxoVEQHF7UoiS49kgr8",
+  authDomain: "book-tracker-e5725.firebaseapp.com",
+  projectId: "book-tracker-e5725",
+  storageBucket: "book-tracker-e5725.firebasestorage.app",
+  messagingSenderId: "736218305389",
+  appId: "1:736218305389:web:cbe2b98d7d1c77618ec064",
+  measurementId: "G-2NPR4QXDMC"
+};
+
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36),today=()=>new Date().toLocaleDateString('sv'),
+esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),hue=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+const db=localforage.createInstance({name:'pustaka',storeName:'data'}),files=localforage.createInstance({name:'pustaka',storeName:'files'});
+const N=new Date(),S={books:[],shelves:[],sess:{},target:20,del:[],supd:0,rs:{font:'orig',fs:100,lh:1.6,mg:5,al:'left',th:0,fl:'paginated'},fm:0,last:0,tab:'home',lib:{view:'grid',sel:false,picked:new Set()},sh:{sel:false,picked:new Set()},openShelf:null,user:null,sync:'off',loaded:false,draft:null,tmp:{},tr:{lang:'id',key:'',model:'gemini-2.5-flash'},tts:{rate:1,voice:''},ap:{th:'',day:'matcha',night:'indigo',auto:false,font:''},cal:{y:N.getFullYear(),m:N.getMonth(),sel:today()}};
+const bk=id=>S.books.find(b=>b.id==id),fb={},A={};
+const HC={yellow:['Kuning','#ffd84a','🟡'],mint:['Hijau Mint','#6fdcab','🟢'],sky:['Biru Langit','#74c5f5','🔵'],pink:['Pink Pastel','#f6a5c9','🩷'],violet:['Ungu','#b79cf2','🟣']};
+const live=a=>(a||[]).filter(x=>!x.del),hs=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7).toString(36),byPos=(a,b)=>(a.pct||0)-(b.pct||0)||(a.t||0)-(b.t||0);
+function migB(b){b.hls=b.hls||[];let ch=0;b.bm=(b.bm||[]).map(x=>{if(x.id)return x;ch=1;return{...x,id:'b'+(x.t||0).toString(36)+hs(x.cfi),u:x.t||0}});
+ if(b.notes){ch=1;b.notes.forEach(n=>b.hls.push({id:'m'+(n.t||0).toString(36)+hs(n.cfi),cfi:n.cfi,q:n.q||'',c:'mint',text:n.text||'',t:n.t||0,u:n.t||0,loc:n.loc,pct:n.pct,label:''}));delete b.notes}
+ if(ch)b.sy=0;return b}
+const mrg=(a,b)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});const lim=Date.now()-63e9;return[...m.values()].filter(x=>!x.del||x.u>lim)},
+ahead=(a,b)=>{const m=new Map((b||[]).map(x=>[x.id,x.u||0]));return(a||[]).some(x=>(x.u||0)>(m.get(x.id)??-1))},
+pay=b=>{const{sy,...r}=b;return clean(r)};
+const persist=()=>db.setItem('st',{books:S.books,shelves:S.shelves,dead:S.dead,deadSh:S.deadSh,sess:S.sess,target:S.target,del:S.del,supd:S.supd,last:S.last,rs:S.rs,fm:S.fm,tr:S.tr,tts:S.tts,ap:S.ap});
+const mergeSess=(k,s)=>{const l=S.sess[k]||{t:0,b:{}},b={...(l.b||{})};Object.entries(s?.b||{}).forEach(([id,v])=>b[id]=Math.max(b[id]||0,v));S.sess[k]={t:Math.max(l.t||0,s?.t||0,Object.values(b).reduce((a,v)=>a+v,0)),b}};
+const shHash=s=>hs(JSON.stringify([s.name,s.ids||[]])),stampShelves=()=>S.shelves.forEach(s=>{const h=shHash(s);if(s.sh!==h){s.sh=h;s.u=Date.now()}});
+const dropDead=()=>{const d=S.dead||{};const gone=S.books.filter(b=>d[b.id]);if(gone.length){const ids=gone.map(b=>b.id);S.books=S.books.filter(b=>!d[b.id]);S.shelves.forEach(x=>x.ids=(x.ids||[]).filter(i=>!d[i]));ids.forEach(id=>{files.removeItem(id);files.removeItem('loc-'+id)})}const ds=S.deadSh||{};S.shelves=S.shelves.filter(x=>!ds[x.id])};
+let pt;const pushSoon=(ms=2000)=>{if(!S.user)return;clearTimeout(pt);pt=setTimeout(()=>push(true),ms)};
+const save=(imm=false)=>{stampShelves();S.supd=Date.now();if(imm&&S.user)push(true);else pushSoon();return persist()};
+const icons=()=>lucide.createIcons();
+function toast(m,i='check'){const t=document.createElement('div');t.className='toast';t.innerHTML=`<i data-lucide="${i}"></i>${esc(m)}`;$('#toasts').append(t);icons();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},2300)}
+let hLock=0,lastPop=0;const navPush=t=>{if(!hLock&&history.state?.bkd!==t)try{history.pushState({bkd:t},'')}catch(e){}};
+window.addEventListener('popstate',()=>{const now=Date.now();if(hLock||now-lastPop<250)return;lastPop=now;hLock=1;try{if($('#rmn')?.classList.contains('on'))closeRm();else if($('#ov')?.classList.contains('ov'))closeOv(1);else if(R){navPush('reader');A.rclose(1)}else if(S.openShelf){S.openShelf=null;render(false)}else if(S.tab!='home'){S.tab='home';render(false)}}finally{setTimeout(()=>hLock=0,120)}});
+function sheet(h,c){try{if(R)hideSm(1)}catch(e){}const o=$('#ov');o.style.background='';o.className='ov'+(c?' c':'');o.innerHTML=`<div class="sh">${h}</div>`;icons();navPush('sheet')}
+const closeOv=()=>{const o=$('#ov');if(!o.classList.contains('ov'))return;o.className='';o.innerHTML=''};
+function ask(t,m,l,fn){S.fn=fn;sheet(`<h3 class="text-xl mb-1">${t}</h3><p class="mut mb-5 text-sm">${m}</p><div class="flex gap-2"><button class="btn btn2" data-a="x">Batal</button><button class="btn" data-a="yes">${l}</button></div>`,1)}
+const empty=(t,m)=>`<div class="text-center py-16 px-6"><p class="serif text-xl mb-1">${t}</p><p class="mut text-sm">${m}</p></div>`;
+const cov=(b,c='')=>b.cover?`<img src="${b.cover}" class="cv ${c}" draggable="false" loading="lazy">`:`<div class="cv ph ${c}" style="background:linear-gradient(145deg,hsl(${hue(b.title)} 32% 38%),hsl(${(hue(b.title)+45)%360} 32% 24%))"><span>${esc(b.title)}</span></div>`;
+const rs=src=>new Promise(r=>{const i=new Image();i.onload=()=>{const w=360,h=Math.round(i.height*w/i.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);r(c.toDataURL('image/jpeg',.78))};i.onerror=()=>r(null);i.src=src});
+const rf=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(rs(x.result));x.readAsDataURL(f)});
+
+/* ---------- Render ---------- */
+const TABS=[['home','book-open','Baca'],['lib','library','Pustaka'],['add'],['shelf','folders','Koleksi'],['me','user-round','Saya']];
+function render(anim=true){const y=scrollY;$('#dock').innerHTML=TABS.map(([k,i,l])=>k=='add'?`<button data-a="tab" data-i="add" class="fab"><i data-lucide="plus"></i></button>`:`<button data-a="tab" data-i="${k}" class="dk ${S.tab==k?'on':''}"><i data-lucide="${i}"></i><span>${l}</span></button>`).join('');
+ const v=$('#view');v.style.animation=anim?'':'none';v.innerHTML=!S.loaded?skel():({home:vHome,lib:vLib,add:vAdd,shelf:vShelf,me:vMe})[S.tab]();icons();scrollTo(0,anim?0:y);if(S.tab=='home'&&S.loaded)initHero()}
+const skel=()=>`<div class="sk h-4 w-24 mb-3"></div><div class="sk h-9 w-44 mb-5"></div><div class="sk h-12 mb-6"></div><div class="sk h-72 mx-10 mb-4"></div><div class="sk h-6 mx-16 mb-2"></div><div class="sk h-12"></div>`;
+const ui=()=>{if(!R&&['me','home'].includes(S.tab)&&!$('#ov').innerHTML&&document.activeElement.tagName!='INPUT')render(false)};
+A.tab=i=>{if(S.tab!=i)navPush('tab');S.tab=i;S.lib.sel=S.sh.sel=false;render()};
+
+/* ---------- Tab 1: Home ---------- */
+const reading=()=>S.books.filter(b=>!b.finishedAt&&b.progress>0).sort((a,b)=>b.lastRead-a.lastRead).concat(S.books.filter(b=>!b.finishedAt&&!b.progress)).slice(0,8);
+function vHome(){const h=new Date().getHours(),g=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam',nm=S.user?.displayName?.split(' ')[0]||'Pembaca',rd=reading(),m=Math.round((S.sess[today()]?.t||0)/60),pc=Math.min(100,m/S.target*100),fin=S.books.filter(b=>b.finishedAt).sort((a,b)=>b.finishedAt-a.finishedAt).slice(0,6);
+ return `<p class="mut text-sm">${g},</p><h1 class="text-4xl mb-4">${esc(nm)}</h1><div class="srch"><i data-lucide="search"></i><input id="hq" placeholder="Cari buku, kutipan, catatan, atau bookmark..."></div><div id="hres"></div><div id="hmain">`+
+ (rd.length?`<div id="car" class="car">${rd.map(b=>`<div class="ci" data-a="focus" data-i="${b.id}">${cov(b)}</div>`).join('')}</div><div id="hinfo" class="text-center px-2"></div>`:empty('Belum ada bacaan','Tekan tombol + untuk menambahkan buku EPUB pertamamu.'))+
+ `<div class="card mt-6 rel" data-a="target" style="cursor:pointer"><div class="flex justify-between items-center"><div><p class="lb">Target baca hari ini</p><p class="serif text-3xl">${m}<span class="mut text-base font-sans"> / ${S.target} menit</span></p></div><button class="ic" data-a="target"><i data-lucide="target"></i></button></div><div class="bar mt-3"><i style="width:${pc}%"></i></div></div>`+
+ (fin.length?`<p class="lb mt-6 mb-2">Baru selesai</p><div class="flex gap-3 overflow-x-auto pb-2">${fin.map(b=>`<div class="w-20 shrink-0" data-a="read" data-i="${b.id}">${cov(b)}</div>`).join('')}</div>`:'')+`</div>`}
+function initHero(){const c=$('#car');if(!c)return;const rd=reading(),its=[...c.children];c._b=-1;
+ const info=b=>$('#hinfo').innerHTML=`<h2 class="text-2xl leading-tight">${esc(b.title)}</h2><p class="mut text-sm mb-3">${esc(b.author)}</p><div class="bar mx-10"><i style="width:${b.progress*100}%"></i></div><p class="mut text-xs mb-4">${Math.round(b.progress*100)}% selesai</p><button class="btn" data-a="read" data-i="${b.id}"><i data-lucide="book-open"></i>Lanjut Baca</button>`;
+ const upd=()=>{const mid=c.scrollLeft+c.clientWidth/2;let best=0,bd=1e9;its.forEach((e,i)=>{const d=(e.offsetLeft+e.offsetWidth/2-mid)/e.offsetWidth,a=Math.min(Math.abs(d),1.5);if(Math.abs(d)<bd){bd=Math.abs(d);best=i}e.style.transform=`perspective(700px) rotateY(${-Math.sign(d)*Math.min(a,1)*40}deg) scale(${1-a*.2})`;e.style.opacity=1-a*.28});if(c._b!==best){c._b=best;info(rd[best]);icons()}};
+ c.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});upd()}
+A.focus=(id,t)=>t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+A.read=id=>openReader(id);
+A.savetg=async()=>{S.target=Math.max(1,+$('#tg').value||20);await save();closeOv();toast('Target diperbarui','target');render(false)};
+const gres=(q,r,H,M)=>{const sec=(t,n)=>n?`<p class="lb mt-4 mb-1">${t} · ${n}</p>`:'';
+ const h=sec('Buku',r.length)+r.map(b=>`<div class="row" data-a="read" data-i="${b.id}"><div class="w-12 shrink-0">${cov(b)}</div><div class="min-w-0"><p class="t">${esc(b.title)}</p><p class="a">${esc(b.author)}</p></div></div>`).join('')
+ +sec('Highlight & Catatan',H.length)+H.slice(0,40).map(([b,x])=>`<div class="row" data-a="readat" data-i="${b.id}" data-k="${esc(x.cfi)}" style="align-items:flex-start"><div style="width:4px;align-self:stretch;border-radius:4px;background:${(HC[x.c]||HC.yellow)[1]};flex:none"></div><div class="min-w-0 flex-1"><p style="font-size:13px;line-height:1.45">${hl(esc(x.q.slice(0,200)),q)}</p>${x.text?`<p class="text-sm mt-1" style="color:var(--ac)">${hl(esc(x.text.slice(0,200)),q)}</p>`:''}<p class="a mt-1">${esc(b.title)} · Hal. ${x.loc||'-'}</p></div></div>`).join('')
+ +sec('Bookmark',M.length)+M.slice(0,30).map(([b,x])=>`<div class="row" data-a="readat" data-i="${b.id}" data-k="${esc(x.cfi)}"><i data-lucide="bookmark" style="color:#d94f45;flex:none"></i><div class="min-w-0"><p class="t">${hl(esc(x.label),q)}</p><p class="a">${esc(b.title)} · Hal. ${x.loc||'-'}</p></div></div>`).join('');
+ return h||empty('Tidak ditemukan','Coba kata kunci lain.')};
+document.addEventListener('input',e=>{if(e.target.id!='hq')return;const q=e.target.value.trim(),ql=q.toLowerCase(),r=S.books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(ql)),H=[],M=[];
+ if(ql.length>1)S.books.forEach(b=>{live(b.hls).forEach(h=>{if(((h.q||'')+' '+(h.text||'')+' '+(h.label||'')).toLowerCase().includes(ql))H.push([b,h])});live(b.bm).forEach(x=>{if((x.label||'').toLowerCase().includes(ql))M.push([b,x])})});
+ $('#hmain').style.display=q?'none':'';$('#hres').innerHTML=q?gres(q,r,H,M):'';icons()});
+
+/* ---------- Tab 2: Library ---------- */
+const card=(b,k)=>{const st=S[k];return `<div class="bk"><div class="rel" data-a="card" data-s="${k}" data-i="${b.id}">${cov(b)}${st.sel?`<span class="ck ${st.picked.has(b.id)?'on':''}"><i data-lucide="check"></i></span>`:''}${b.finishedAt?`<span class="dn">Selesai${b.rating?' · ★'+b.rating:''}</span>`:''}</div><div class="bar"><i style="width:${b.progress*100}%"></i></div><div class="flex items-start gap-1"><div class="min-w-0 flex-1"><p class="t">${esc(b.title)}</p><p class="a">${esc(b.author)}</p></div>${st.sel?'':`<button data-a="menu" data-i="${b.id}" class="ic" style="width:28px;height:28px"><i data-lucide="more-vertical"></i></button>`}</div></div>`};
+const rack=L=>{let h='';for(let i=0;i<L.length;i+=8)h+=`<div class="rack">${L.slice(i,i+8).map(b=>`<div class="sp ${S.lib.picked.has(b.id)?'on':''}" data-a="card" data-s="lib" data-i="${b.id}" style="height:${120+hue(b.title)%50}px;background:hsl(${hue(b.title)} 30% 32%)"><span>${esc(b.title)}</span></div>`).join('')}</div>`;return h};
+const bar=(k,b)=>`<div class="fb"><span>${S[k].picked.size} dipilih</span>${b}<button class="bb" data-a="selmode" data-s="${k}"><i data-lucide="x"></i>Batal</button></div>`;
+function vLib(){const st=S.lib,AL=S.books,fk=st.f||'all',L=AL.filter((LF[fk]||LF.all)[1]);return `<div class="flex items-center gap-1 mb-3"><div class="flex-1"><h1 class="text-4xl">Pustaka</h1><p class="mut text-sm">${fk=='all'?AL.length:L.length+' dari '+AL.length} buku</p></div><button class="ic" data-a="lview"><i data-lucide="${st.view=='grid'?'rows-3':'layout-grid'}"></i></button>${st.sel?'':`<button class="chip" data-a="selmode" data-s="lib">Pilih</button>`}</div>`+
+ (AL.length?libPills():'')+(!AL.length?empty('Pustaka masih kosong','Tambahkan EPUB lewat tombol + di dock.'):!L.length?empty('Tidak ada buku','Belum ada buku pada filter ini.'):st.view=='grid'?`<div class="grid grid-cols-3 gap-x-4 gap-y-5">${L.map(b=>card(b,'lib')).join('')}</div>`:rack(L))+
+ (st.sel?bar('lib',`<button class="bb" data-a="bulkshelf"><i data-lucide="folder-plus"></i>Koleksi</button><button class="bb" data-a="bulkdone"><i data-lucide="check-check"></i>Selesai</button><button class="bb" data-a="bulkdel"><i data-lucide="trash-2"></i>Hapus</button>`):'')}
+A.lview=()=>{S.lib.view=S.lib.view=='grid'?'rack':'grid';render(false)};
+A.selmode=(_,t)=>{const k=t.dataset.s;S[k].sel=!S[k].sel;S[k].picked=new Set();render(false)};
+const endSel=k=>{S[k].sel=false;S[k].picked=new Set();render(false)};
+A.card=(id,t)=>{const k=t.dataset.s,st=S[k];if(st.sel){st.picked.has(id)?st.picked.delete(id):st.picked.add(id);render(false)}else openReader(id)};
+let lp,lpf=0;document.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-a=card]');if(!c)return;lpf=0;lp=setTimeout(()=>{const st=S[c.dataset.s];if(!st.sel){lpf=1;st.sel=true;st.picked=new Set([c.dataset.i]);navigator.vibrate?.(15);render(false)}},450)});
+['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lp)));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(lpf&&t.dataset.a=='card'){lpf=0;return}A[t.dataset.a]?.(t.dataset.i,t,e)});
+A.close=(_,t,e)=>{if(e.target===t)closeOv()};A.x=closeOv;A.yes=()=>{closeOv();S.fn()};
+async function delBooks(ids){for(const id of ids){await files.removeItem(id);files.removeItem('loc-'+id);S.del.push(id);(S.dead=S.dead||{})[id]=Date.now()}S.books=S.books.filter(b=>!ids.includes(b.id));S.shelves.forEach(s=>s.ids=s.ids.filter(i=>!ids.includes(i)));await save();toast(ids.length+' buku dihapus','trash-2')}
+A.bulkdel=()=>{const ids=[...S.lib.picked];if(!ids.length)return;ask(`Hapus ${ids.length} buku?`,'Buku dan filenya akan dihapus permanen dari perangkat ini dan cloud.','Hapus',async()=>{await delBooks(ids);endSel('lib')})};
+A.bulkdone=async()=>{const p=S.lib.picked;if(!p.size)return;S.books.forEach(b=>{if(p.has(b.id)){b.finishedAt=Date.now();b.progress=1;b.upd=Date.now()}});await save();toast(p.size+' buku ditandai selesai','check-check');endSel('lib')};
+A.bulkshelf=()=>{if(S.lib.picked.size)pickShelf([...S.lib.picked])};
+function pickShelf(ids){S.tmp.ids=ids;sheet(`<h3 class="text-xl mb-2">Tambahkan ke Koleksi</h3>`+(S.shelves.map(s=>`<button class="row" data-a="toshelf" data-i="${s.id}"><i data-lucide="folder"></i>${esc(s.name)}<small>${s.ids.length}</small></button>`).join('')||'<p class="mut text-sm py-4">Belum ada koleksi. Buat dulu di tab Koleksi.</p>'))}
+A.toshelf=async id=>{const s=S.shelves.find(x=>x.id==id);S.tmp.ids.forEach(i=>{if(!s.ids.includes(i))s.ids.push(i)});await save();closeOv();toast('Ditambahkan ke '+s.name,'folder-plus');S.lib.sel?endSel('lib'):render(false)};
+A.menu=id=>{const b=bk(id);sheet(`<h3 class="text-lg mb-2 truncate">${esc(b.title)}</h3>${b.rating||b.review?`<div class="mb-2 p-3 rounded-2xl" style="background:var(--bg)">${b.rating?`<p style="color:#f5b82e;letter-spacing:2px;font-size:15px">${'★'.repeat(b.rating)}<span style="opacity:.3">${'★'.repeat(5-b.rating)}</span></p>`:''}${b.review?`<p class="text-sm mt-1" style="white-space:pre-wrap">${esc(b.review)}</p>`:''}</div>`:''}<button class="row" data-a="rvopen" data-i="${id}"><i data-lucide="star"></i>${b.rating||b.review?'Ubah':'Beri'} Rating &amp; Ulasan</button><button class="row" data-a="edit" data-i="${id}"><i data-lucide="pencil"></i>Edit Metadata</button><button class="row" data-a="shone" data-i="${id}"><i data-lucide="folder-plus"></i>Tambah ke Koleksi</button><button class="row red" data-a="del1" data-i="${id}"><i data-lucide="trash-2"></i>Hapus</button>`)};
+A.shone=id=>pickShelf([id]);
+A.del1=id=>ask('Hapus buku ini?',esc(bk(id).title),'Hapus',async()=>{await delBooks([id]);render(false)});
+A.edit=id=>{const b=bk(id);S.tmp={id,cover:b.cover,title:b.title};sheet(`<h3 class="text-xl mb-3">Edit Metadata</h3><div class="flex gap-4 mb-3"><div class="w-24 shrink-0" id="cvp" data-a="pickcov">${cov(b)}</div><div class="flex-1 min-w-0"><label class="lb">Judul</label><input class="in" id="et" value="${esc(b.title)}"><label class="lb">Penulis</label><input class="in" id="ea" value="${esc(b.author)}"></div></div><button class="btn btn2 mb-2" data-a="pickcov"><i data-lucide="image"></i>Ganti Cover</button><button class="btn" data-a="saveedit">Simpan</button>`)};
+A.pickcov=()=>{S.cvt=S.tab=='add'&&S.draft?S.draft:S.tmp;$('#cf').click()};
+A.saveedit=async()=>{const b=bk(S.tmp.id);b.title=$('#et').value.trim()||b.title;b.author=$('#ea').value.trim();b.cover=S.tmp.cover;b.upd=Date.now();await save();closeOv();toast('Metadata disimpan','pencil');render(false)};
+document.addEventListener('change',async e=>{const t=e.target,fls=t.files;if(!fls?.length)return;if(t.id=='cf'){const c=await rf(fls[0]);if(c){S.cvt.cover=c;$('#cvp').innerHTML=cov({title:S.cvt.title||'',cover:c})}t.value=''}if(t.id=='ef'){fls.length>1?parseBulk(fls):parse(fls[0]);t.value=''}});
+
+/* ---------- Tab 3: Add ---------- */
+async function metaZip(buf){if(typeof JSZip=='undefined')throw new Error('library JSZip gagal dimuat (cek internet)');
+ const z=await JSZip.loadAsync(buf),rd=async p=>{const x=z.file(p)||z.file(decodeURIComponent(p));return x?x.async('string'):''},
+ cx=await rd('META-INF/container.xml'),op=/full-path="([^"]+)"/.exec(cx)?.[1];if(!op)throw new Error('bukan EPUB (container.xml tidak ada)');
+ const xml=await rd(op);if(!xml)throw new Error('file OPF tidak ditemukan');
+ const d=new DOMParser().parseFromString(xml,'application/xml'),g=n=>(d.getElementsByTagNameNS('*',n)[0]?.textContent||'').trim(),
+ items=[...d.getElementsByTagNameNS('*','item')],cid=[...d.getElementsByTagNameNS('*','meta')].find(m=>m.getAttribute('name')=='cover')?.getAttribute('content'),
+ it=items.find(i=>i.getAttribute('id')==cid)||items.find(i=>/cover-image/.test(i.getAttribute('properties')||''));let cover=null;
+ if(it){try{const dir=op.includes('/')?op.slice(0,op.lastIndexOf('/')+1):'',p=dir+it.getAttribute('href'),fl=z.file(p)||z.file(decodeURIComponent(p));if(fl){const u=URL.createObjectURL(new Blob([await fl.async('arraybuffer')],{type:it.getAttribute('media-type')||'image/jpeg'}));cover=await rs(u);URL.revokeObjectURL(u)}}catch(e){}}
+ return{title:g('title'),author:g('creator'),cover}}
+async function parse(f){S.draft={loading:1};render();
+ try{const buf=await f.arrayBuffer();let t='',a='',c=null;
+  try{const o=ePub(buf.slice(0)),m=await Promise.race([o.loaded.metadata,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);t=m.title;a=m.creator;try{const u=await o.coverUrl();if(u)c=await rs(u)}catch(e){}try{o.destroy()}catch(e){}}
+  catch(e1){console.warn('epub.js gagal, memakai fallback',e1);const m=await metaZip(buf);t=m.title;a=m.author;c=m.cover}
+  S.draft={buf,title:t||f.name.replace(/\.epub$/i,''),author:a||'',cover:c,shelves:new Set()};toast('Metadata terbaca','sparkles')}
+ catch(e){console.error(e);S.draft=null;toast('File EPUB tidak valid'+(e&&e.message?': '+String(e.message).slice(0,60):''),'alert-circle')}render()}
+async function parseBulk(fls){const arr=[...fls].filter(f=>/\.epub$/i.test(f.name));if(!arr.length)return toast('Pilih file EPUB','alert-circle');
+ S.draft={bulk:1,loading:1,n:arr.length};render();const items=[];
+ for(const f of arr){try{const buf=await f.arrayBuffer();let t='',a='',c=null;
+  try{const o=ePub(buf.slice(0)),m=await Promise.race([o.loaded.metadata,new Promise((_,j)=>setTimeout(()=>j(1),10000))]);t=m.title;a=m.creator;try{const u=await o.coverUrl();if(u)c=await rs(u)}catch(e){}try{o.destroy()}catch(e){}}
+  catch(e1){const m=await metaZip(buf);t=m.title;a=m.author;c=m.cover}
+  items.push({buf,title:t||f.name.replace(/\.epub$/i,''),author:a||'',cover:c})}catch(e){toast('Gagal: '+f.name,'alert-circle')}}
+ S.draft=items.length?{bulk:1,items,shelves:new Set()}:null;if(items.length)toast(items.length+' EPUB siap disimpan','sparkles');render()}
+A.rmBulk=i=>{S.draft.items.splice(+i,1);if(!S.draft.items.length)S.draft=null;render(false)};
+A.saveBulk=async()=>{const d=S.draft;if(!d?.items?.length)return;const now=Date.now();
+ for(let i=0;i<d.items.length;i++){const it=d.items[i],id=uid();await files.setItem(id,it.buf);S.books.push({id,title:it.title.trim()||'Tanpa Judul',author:it.author.trim()||'Penulis tidak diketahui',cover:it.cover,progress:0,added:now+i,lastRead:0,upd:now+i});d.shelves.forEach(sid=>S.shelves.find(s=>s.id==sid)?.ids.push(id))}
+ const cnt=d.items.length;S.draft=null;await save(true);toast(cnt+' buku ditambahkan','cloud-upload');S.tab='lib';render()};
+function vAdd(){const d=S.draft;
+ if(d?.loading)return `<h1 class="text-4xl mb-6">Membaca ${d.n||''} file…</h1><div class="sk h-64 mb-4"></div><div class="sk h-12 mb-3"></div><div class="sk h-12"></div>`;
+ if(d?.bulk)return `<div class="flex items-center justify-between mb-4"><div><h1 class="text-3xl">${d.items.length} Buku Siap</h1><p class="mut text-xs">Edit judul/penulis sebelum simpan</p></div><button class="ic" data-a="cancelDraft"><i data-lucide="x"></i></button></div><div class="space-y-3 mb-5">${d.items.map((it,idx)=>`<div class="card flex gap-3 items-center" style="padding:12px"><div class="w-12 shrink-0">${cov(it)}</div><div class="flex-1 min-w-0"><input class="in" style="margin:0 0 6px;padding:8px 10px" value="${esc(it.title)}" oninput="S.draft.items[${idx}].title=this.value"><input class="in" style="margin:0;padding:7px 10px;font-size:12px" placeholder="Penulis" value="${esc(it.author)}" oninput="S.draft.items[${idx}].author=this.value"></div><button class="ic mut" data-a="rmBulk" data-i="${idx}"><i data-lucide="trash-2"></i></button></div>`).join('')}</div><p class="lb mb-2">Rak tujuan</p><div class="flex flex-wrap gap-2 mb-6">${S.shelves.map(s=>`<button class="chip ${d.shelves.has(s.id)?'on':''}" data-a="dsh" data-i="${s.id}">${esc(s.name)}</button>`).join('')||'<span class="mut text-sm">Belum ada koleksi</span>'}</div><button class="btn" data-a="saveBulk"><i data-lucide="cloud-upload"></i>Simpan Semua (${d.items.length} Buku)</button>`;
+ if(!d)return `<h1 class="text-4xl">Tambah Buku</h1><p class="mut mb-6">Bisa pilih 1 atau banyak file EPUB sekaligus.</p><label for="ef" class="drop"><i data-lucide="upload-cloud"></i><b>Pilih file EPUB (bisa banyak sekaligus)</b><span>dari penyimpanan HP</span></label><input id="ef" type="file" accept=".epub,application/epub+zip" multiple hidden>`;
+ return `<div class="flex items-center justify-between mb-4"><h1 class="text-4xl">Pratinjau</h1><button class="ic" data-a="cancelDraft"><i data-lucide="x"></i></button></div><div class="flex gap-4 mb-5"><div class="w-28 shrink-0" id="cvp" data-a="pickcov">${cov(d)}</div><div class="flex-1 min-w-0"><label class="lb">Judul</label><input class="in" value="${esc(d.title)}" oninput="S.draft.title=this.value"><label class="lb">Penulis</label><input class="in" value="${esc(d.author)}" oninput="S.draft.author=this.value"><button class="chip" data-a="pickcov">Ganti cover</button></div></div><p class="lb mb-2">Rak tujuan</p><div class="flex flex-wrap gap-2 mb-8">${S.shelves.map(s=>`<button class="chip ${d.shelves.has(s.id)?'on':''}" data-a="dsh" data-i="${s.id}">${esc(s.name)}</button>`).join('')||'<span class="mut text-sm">Belum ada koleksi</span>'}</div><button class="btn" data-a="savebook"><i data-lucide="cloud-upload"></i>Simpan &amp; Sinkronkan</button>`}
+A.cancelDraft=()=>{S.draft=null;render(false)};
+A.dsh=id=>{const s=S.draft.shelves;s.has(id)?s.delete(id):s.add(id);render(false)};
+A.savebook=async()=>{const d=S.draft;if(!d.title.trim())return toast('Judul wajib diisi','alert-circle');const id=uid();await files.setItem(id,d.buf);S.books.push({id,title:d.title.trim(),author:d.author.trim()||'Penulis tidak diketahui',cover:d.cover,progress:0,added:Date.now(),lastRead:0,upd:Date.now()});d.shelves.forEach(sid=>S.shelves.find(s=>s.id==sid)?.ids.push(id));S.draft=null;await save();toast(S.user?'Disimpan, menyinkronkan…':'Buku disimpan di perangkat','book-check');S.tab='lib';render()};
+
+/* ---------- Tab 4: Koleksi ---------- */
+function vShelf(){const s=S.shelves.find(x=>x.id==S.openShelf);
+ if(s){const L=s.ids.map(bk).filter(Boolean),st=S.sh;return `<div class="flex items-center gap-1 mb-5"><button class="ic" data-a="shback"><i data-lucide="arrow-left"></i></button><div class="flex-1 min-w-0"><h1 class="text-3xl truncate">${esc(s.name)}</h1><p class="mut text-sm">${L.length} buku</p></div>${L.length&&!st.sel?`<button class="chip" data-a="selmode" data-s="sh">Pilih</button>`:''}<button class="ic" data-a="addtosh"><i data-lucide="plus"></i></button></div>`+(L.length?`<div class="grid grid-cols-3 gap-x-4 gap-y-5">${L.map(b=>card(b,'sh')).join('')}</div>`:empty('Koleksi masih kosong','Tekan + untuk menambahkan banyak buku sekaligus.'))+(st.sel?bar('sh',`<button class="bb" data-a="bulkrm"><i data-lucide="folder-minus"></i>Keluarkan</button>`):'')}
+ return `<div class="flex items-center mb-5"><div class="flex-1"><h1 class="text-4xl">Koleksi</h1><p class="mut text-sm">${S.shelves.length} rak</p></div><button class="chip on" data-a="newshelf">+ Baru</button></div>`+(S.shelves.length?S.shelves.map(s=>`<div class="card mb-3 flex items-center gap-4 bk" data-a="oshelf" data-i="${s.id}"><div class="stk shrink-0">${s.ids.slice(0,3).map(bk).filter(Boolean).map(b=>`<div>${cov(b)}</div>`).join('')||'<div class="ic" style="background:var(--acs);width:44px;height:44px;border-radius:10px"><i data-lucide="folder"></i></div>'}</div><div class="flex-1 min-w-0 pl-3"><p class="serif text-xl truncate">${esc(s.name)}</p><p class="mut text-sm">${s.ids.length} buku</p></div><button class="ic" data-a="shmenu" data-i="${s.id}"><i data-lucide="more-vertical"></i></button></div>`).join(''):empty('Belum ada koleksi','Buat rak seperti Favorit atau TBR.'))}
+A.oshelf=(id,t,e)=>{if(e.target.closest('[data-a=shmenu]'))return;S.openShelf=id;S.sh={sel:false,picked:new Set()};render()};
+A.shback=()=>{S.openShelf=null;render()};
+A.newshelf=()=>sheet(`<h3 class="text-xl mb-3">Koleksi Baru</h3><label class="lb">Nama koleksi</label><input id="sn" class="in" placeholder="mis. Favorit"><button class="btn" data-a="mkshelf">Buat</button>`);
+A.mkshelf=async()=>{const n=$('#sn').value.trim();if(!n)return toast('Isi nama koleksi','alert-circle');S.shelves.push({id:uid(),name:n,ids:[]});await save();closeOv();toast('Koleksi dibuat','folder-plus');render(false)};
+A.shmenu=id=>sheet(`<h3 class="text-lg mb-2">${esc(S.shelves.find(s=>s.id==id).name)}</h3><button class="row" data-a="rnshelf" data-i="${id}"><i data-lucide="pencil"></i>Ganti Nama</button><button class="row red" data-a="delshelf" data-i="${id}"><i data-lucide="trash-2"></i>Hapus Koleksi</button>`);
+A.rnshelf=id=>{S.tmp.sid=id;sheet(`<h3 class="text-xl mb-3">Ganti Nama</h3><input id="sn" class="in" value="${esc(S.shelves.find(s=>s.id==id).name)}"><button class="btn" data-a="dorn">Simpan</button>`)};
+A.dorn=async()=>{const n=$('#sn').value.trim();if(!n)return;S.shelves.find(s=>s.id==S.tmp.sid).name=n;await save();closeOv();toast('Nama diperbarui','pencil');render(false)};
+A.delshelf=id=>ask('Hapus koleksi?','Buku di dalamnya tidak ikut terhapus dari pustaka.','Hapus',async()=>{S.shelves=S.shelves.filter(s=>s.id!=id);(S.deadSh=S.deadSh||{})[id]=Date.now();await save();toast('Koleksi dihapus','trash-2');render(false)});
+A.addtosh=()=>{const s=S.shelves.find(x=>x.id==S.openShelf),L=S.books.filter(b=>!s.ids.includes(b.id));if(!L.length)return toast('Semua buku sudah ada di koleksi ini','info');S.tmp.pk=new Set();sheet(`<h3 class="text-xl mb-2">Tambah ke ${esc(s.name)}</h3>${L.map(b=>`<div class="row" data-a="tg" data-i="${b.id}"><span class="ck2"><i data-lucide="check"></i></span><div class="w-9 shrink-0">${cov(b)}</div><div class="min-w-0"><p class="t">${esc(b.title)}</p><p class="a">${esc(b.author)}</p></div></div>`).join('')}<button class="btn mt-4" data-a="confadd">Tambahkan yang dipilih</button>`)};
+A.tg=(id,t)=>{const p=S.tmp.pk;p.has(id)?p.delete(id):p.add(id);t.classList.toggle('on')};
+A.confadd=async()=>{const p=S.tmp.pk;if(!p.size)return toast('Pilih minimal satu buku','info');S.shelves.find(x=>x.id==S.openShelf).ids.push(...p);await save();closeOv();toast(p.size+' buku ditambahkan','folder-plus');render(false)};
+A.bulkrm=()=>{const p=S.sh.picked;if(!p.size)return;const s=S.shelves.find(x=>x.id==S.openShelf);s.ids=s.ids.filter(i=>!p.has(i));save();toast(p.size+' buku dikeluarkan','folder-minus');endSel('sh')};
+
+/* ---------- Tab 5: My Page ---------- */
+const dsec=d=>S.sess[d]?.t||0,ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')},hrs=s=>(s/3600).toFixed(1).replace('.',',')+' jam';
+function vMe(){const u=S.user,stt={nocfg:'Firebase belum diisi',off:'Belum masuk',idle:'Tersinkron',busy:'Menyinkronkan…',err:'Gagal sinkron'},{y,m,sel}=S.cal;
+ let wk=0,mo=0,st=0,i=dsec(ago(0))?0:1;for(let k=0;k<7;k++)wk+=dsec(ago(k));while(dsec(ago(i))){st++;i++}
+ const dim=new Date(y,m+1,0).getDate();for(let d=1;d<=dim;d++)mo+=dsec(new Date(y,m,d).toLocaleDateString('sv'));
+ let cells='';for(let k=0;k<(new Date(y,m,1).getDay()+6)%7;k++)cells+='<div></div>';
+ for(let d=1;d<=dim;d++){const k=new Date(y,m,d).toLocaleDateString('sv'),mn=dsec(k)/60,l=!mn?0:mn<15?1:mn<30?2:mn<60?3:4;cells+=`<button class="cd l${l} ${k==sel?'sel':''}" data-a="cald" data-i="${k}">${d}</button>`}
+ const bs=Object.entries(S.sess[sel]?.b||{}).map(([id,s])=>[bk(id),s]).filter(x=>x[0]);
+ return `<h1 class="text-4xl mb-5">Halaman Saya</h1><div class="card flex items-center gap-4">${u?.photoURL?`<img src="${u.photoURL}" class="av">`:`<div class="av"><i data-lucide="user-round"></i></div>`}<div class="flex-1 min-w-0"><p class="serif text-xl truncate">${esc(u?.displayName||'Belum masuk')}</p><p class="mut text-xs truncate">${esc(u?.email||'Masuk dengan Gmail untuk sinkronisasi')}</p></div></div>
+ <div class="card mt-3"><div class="flex items-center gap-2 mb-3"><span class="dot ${S.sync}"></span><b class="text-sm">${stt[S.sync]}</b><span class="mut text-xs ml-auto">${S.last?'Terakhir '+new Date(S.last).toLocaleTimeString('id',{hour:'2-digit',minute:'2-digit'}):''}</span></div><div class="flex gap-2">${u?`<button class="btn btn2" data-a="sync"><i data-lucide="refresh-cw"></i>Sync Manual</button><button class="btn btn2" data-a="logout">Keluar</button>`:`<button class="btn" data-a="login" ${S.sync=='nocfg'?'disabled style="opacity:.45"':''}><i data-lucide="log-in"></i>Masuk dengan Google</button>`}</div></div>
+ ${apBtn()}
+ ${trCard()}
+ <div class="grid grid-cols-3 gap-3 mt-3 text-center">${[['Minggu ini',hrs(wk)],['Bulan ini',hrs(mo)],['Streak',st+' hari']].map(x=>`<div class="card" style="padding:14px 6px"><p class="serif text-xl">${x[1]}</p><p class="lb">${x[0]}</p></div>`).join('')}</div>
+ ${statsCard()}
+ <div class="card mt-3"><div class="flex items-center mb-3"><button class="ic" data-a="calnav" data-i="-1"><i data-lucide="chevron-left"></i></button><p class="flex-1 text-center serif text-lg">${new Date(y,m).toLocaleDateString('id',{month:'long',year:'numeric'})}</p><button class="ic" data-a="calnav" data-i="1"><i data-lucide="chevron-right"></i></button></div><div class="cal mb-1">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<span>${d}</span>`).join('')}</div><div class="cal">${cells}</div></div>
+ <p class="lb mt-5 mb-1">${new Date(sel+'T00:00').toLocaleDateString('id',{weekday:'long',day:'numeric',month:'long'})} · ${Math.round(dsec(sel)/60)} menit</p>`+(bs.length?bs.map(([b,s])=>`<div class="row" data-a="read" data-i="${b.id}"><div class="w-10 shrink-0">${cov(b)}</div><div class="min-w-0"><p class="t">${esc(b.title)}</p><p class="a">${esc(b.author)}</p></div><small>${Math.max(1,Math.round(s/60))} mnt</small></div>`).join(''):'<p class="mut text-sm py-3">Tidak ada bacaan di tanggal ini.</p>')+backupCard()}
+A.cald=k=>{S.cal.sel=k;render(false)};
+A.calnav=n=>{const d=new Date(S.cal.y,S.cal.m+ +n);S.cal.y=d.getFullYear();S.cal.m=d.getMonth();render(false)};
+
+/* ---------- Reader ---------- */
+let R=null;const TH=[['#1c1c1c','#ffffff'],['#4a3a28','#f1e4c8'],['#cfcfcf','#000000']],FN={orig:'',sans:'"DM Sans",system-ui,sans-serif',lit:'Literata,Georgia,serif',mer:'Merriweather,Georgia,serif'};
+const flat=(a,d=0)=>(a||[]).flatMap(t=>[{...t,d},...flat(t.subitems,d+1)]),hb=h=>(h||'').split('#')[0],sp=c=>(+(/\/6\/(\d+)/.exec(c||'')||[0,2])[1])/2-1,
+chap=h=>(R?.toc?.find(t=>hb(t.href)==hb(h))?.label||'').trim(),rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\$&'),
+hl=(t,q)=>t.replace(new RegExp('('+rx(esc(q))+')','gi'),'<mark style="background:#ffd54a;color:#000;border-radius:3px">$1</mark>'),
+bmAt=()=>live(R?.b?.bm).find(x=>R.cur&&x.loc?x.loc===R.cur:x.cfi==R.b.cfi);
+async function openReader(id,at){const b=bk(id);if(!b)return;let buf=await files.getItem(id);
+ if(!buf&&S.user&&navigator.onLine){toast('Mengunduh buku…','download');try{buf=await(await fetch(await fb.st.ref(`users/${S.user.uid}/books/${id}.epub`).getDownloadURL())).arrayBuffer();await files.setItem(id,buf)}catch(e){}}
+ if(!buf)return toast('File buku belum ada di perangkat ini','alert-circle');
+ if(typeof ePub=='undefined')return toast('Mesin pembaca (epub.js) gagal dimuat — cek koneksi lalu muat ulang halaman','alert-circle');migB(b);navPush('reader');const rd=$('#rd');rd.classList.remove('hidden');rd.classList.add('off');$('#rtt').textContent=b.title;
+ const fl=S.rs.fl==='scrolled-doc'?'scrolled-doc':'paginated';
+ const o=ePub(buf,{openAs:'binary'}),rend=o.renderTo('rv',{width:'100%',height:'100%',flow:fl==='scrolled-doc'?'scrolled':'paginated',spread:'none',manager:fl==='scrolled-doc'?'continuous':'default'});
+ /* FIX 1: Inisialisasi first:{} langsung agar tidak pernah undefined */
+ R={b,o,rend,n:0,act:Date.now(),toc:[],fl,first:{},jumping:0};
+ rend.hooks.content.register(c=>{try{c.addStylesheet('https://fonts.googleapis.com/css2?family=Literata&family=Merriweather&family=DM+Sans&display=swap').catch?.(()=>{})}catch(e){}});
+ applyRs();
+ rend.hooks.content.register(c=>{try{const d=c.document,w=c.window,st=d.createElement('style');st.textContent='*{-webkit-touch-callout:none!important;touch-action:pan-y}';d.head.append(st);d.addEventListener('touchstart',e=>{const x=e.touches?.[0]?.clientX;if(x!=null&&(x<24||x>w.innerWidth-24))e.preventDefault()},{passive:false});d.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false},true);w.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false},true);d.addEventListener('selectionchange',()=>{const s=w.getSelection();if(!s||s.isCollapsed){setTimeout(()=>{if(R&&R.sel&&Date.now()-(R.md||0)>800&&(!w.getSelection()||w.getSelection().isCollapsed))hideSm()},200);return}clearTimeout(R._st);R._st=setTimeout(()=>{try{const q=s.toString().trim();if(q.length>=2&&!R.sm){const rg=s.getRangeAt(0),cfi=c.cfiFromRange(rg);R.selAt=Date.now();R.sel={cfi,q};R.hid=null;R.sc=c;showSm(c);dicShow(c,q)}}catch(e){}},260)})}catch(e){}});
+ /* FIX 2: Guard pada relocated mencegah scroll looping saat lompat bab */
+ rend.on('relocated',l=>{if(!R||R.o!==o||!l?.start)return;if(R.jumping)return;hideSm();R.act=Date.now();const nc=l.start.cfi;if(nc&&nc!=b.cfi){b.cfi=nc;b.lastRead=Date.now();b.upd=Date.now();if(R.ready){b.progress=Math.max(0,Math.min(1,o.locations.percentageFromCfi(nc)));if(b.progress>.985&&!b.finishedAt){b.finishedAt=Date.now();setTimeout(()=>finModal(b),500)}}save()}R.href=l.start.href;spdTick(nc);upd()});
+ let x0,y0;rend.on('touchstart',e=>{x0=e.changedTouches[0].screenX;y0=e.changedTouches[0].screenY});rend.on('touchend',(e,c)=>{if(S.rs.fl==='scrolled-doc')return;const dx=e.changedTouches[0].screenX-x0,dy=e.changedTouches[0].screenY-y0;c=c||rend.getContents()[0];if(R.sm||c?.window.getSelection().toString().trim())return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1)});
+ rend.on('click',(e,c)=>{c=c||rend.getContents()[0];if(Date.now()-(R.selAt||0)<450)return;if(cornerTap(e,c))return;if(c?.window.getSelection().toString().trim())return;if(R.sm){hideSm(1);return}const hh=hlAt(e,c);if(hh){R.act=Date.now();showHl(hh,c);return}if(S.rs.fl==='scrolled-doc'){R.act=Date.now();rd.classList.toggle('off');return}const w=document.documentElement.clientWidth,x=e.clientX%w;R.act=Date.now();x<w*.28?go(-1):x>w*.72?go(1):rd.classList.toggle('off')});
+ rend.on('selected',(cfi,c)=>{if(Date.now()-(R.dtz||0)<900){try{c.window.getSelection().removeAllRanges()}catch(e){}return}const q=c.window.getSelection().toString().trim();if(q.length<2)return;R.selAt=Date.now();R.sel={cfi,q};R.hid=null;R.sc=c;showSm(c);dicShow(c,q)});
+ rend.on('rendered',()=>{if(R?.o===o){R.shown=1;$('#rerr')?.remove()}});o.opened.catch(e=>rdFail(e,o));rend.display(at||b.cfi||undefined).then(()=>{if(R?.o===o)R.shown=1}).catch(e=>rdFail(e,o));setTimeout(()=>{if(R?.o===o&&!R.shown)rdFail(new Error('Tidak ada respons dari pembaca EPUB (timeout)'),o)},12000);pullBook(b);
+ o.loaded.navigation.then(n=>{if(R?.o===o)R.toc=flat(n.toc)});
+ o.ready.then(async()=>{const lc=await files.getItem('loc-'+id);if(lc)o.locations.load(lc);else{await o.locations.generate(1200);files.setItem('loc-'+id,o.locations.save())}
+  if(R?.o!==o)return;const n=o.locations.length();const firstMap={};for(let i=0;i<n;i++){const p=sp(o.locations.cfiFromLocation(i));if(!(p in firstMap))firstMap[p]=i}
+  R.first=firstMap;R.ready=1;if(b.cfi)b.progress=o.locations.percentageFromCfi(b.cfi);upd()}).catch(()=>{});
+ R.timer=setInterval(()=>{if(document.hidden||Date.now()-R.act>18e4)return;const d=today(),s=S.sess[d]??={t:0,b:{}};s.t+=5;s.b[id]=(s.b[id]||0)+5;b.lastRead=Date.now();b.upd=Date.now();if(++R.n%12==0)persist()},5000)}
+function rdFail(e,o){if(!R||R.o!==o||R.shown)return;console.error('Reader gagal',e);
+ if(!R.retried&&R.b.cfi){R.retried=1;R.b.cfi=undefined;R.rend.display().then(()=>{if(R?.o===o)R.shown=1}).catch(x=>rdFail(x,o));return}
+ if($('#rerr'))return;$('#rd').classList.remove('off');
+ $('#rv').insertAdjacentHTML('beforeend',`<div id="rerr" style="position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;z-index:2"><div><p class="serif" style="font-size:20px;margin-bottom:6px">Buku tidak bisa ditampilkan</p><p style="opacity:.65;font-size:13px;word-break:break-word">${esc(String(e?.message||e||'Penyebab tidak diketahui').slice(0,180))}</p></div></div>`)}
+/* flip halaman: lewati animasi CSS transform jika mode scrolled-doc agar continuous manager tidak terpicu scroll ulang */
+function flip(d,fn){const el=$('#rv');if(S.rs.fl==='scrolled-doc'){fn();return}el.style.transition='transform .15s ease-out,opacity .15s';el.style.transform=`translateX(${d>0?-16:16}px)`;el.style.opacity='.65';setTimeout(()=>{fn();el.style.transition='none';el.style.transform=`translateX(${d>0?16:-16}px)`;requestAnimationFrame(()=>{el.style.transition='transform .18s ease-out,opacity .18s';el.style.transform='none';el.style.opacity='1'})},130)}
+function go(d){if(!R||R.busy)return;R.busy=1;hideSm();trHide();setTimeout(()=>{if(R)R.busy=0},320);R.act=Date.now();if(R.hl){R.rend.annotations.remove(R.hl,'highlight');R.hl=null}if(S.rs.fl==='scrolled-doc'){d>0?R.rend.next():R.rend.prev();return}flip(d,()=>d>0?R.rend.next():R.rend.prev())}
+/* footer 4 mode + scrubber (aman dari R.first null/undefined) */
+function upd(){if(!R)return;const{o,b}=R,n=o.locations?.length()||0;$('#rib').classList.toggle('on',!!bmAt());if(!n||!R.ready)return $('#rft').textContent='Menghitung halaman…';
+ const cur=Math.max(0,o.locations.locationFromCfi(b.cfi||o.locations.cfiFromLocation(0)))+1,p=sp(b.cfi),firstMap=R.first||{},nx=Object.values(firstMap).find(v=>v>(firstMap[p]??-1))??n,rem=nx-cur,pc=b.progress||0;R.cur=cur;$('#rsc').value=Math.round(pc*1000);$('#rib').classList.toggle('on',!!bmAt());
+ $('#rft').textContent=[`${cur} / ${n}`,Math.round(pc*100)+'%',rem>0?`${rem} halaman tersisa di bab ini`:'Halaman terakhir di bab ini',n-cur>0?`${n-cur} halaman lagi tamat`:'Tamat',etaTxt(rem)][S.fm||0]}
+A.fcycle=()=>{S.fm=(S.fm+1)%5;persist();upd()};
+document.addEventListener('input',e=>{if(e.target.id=='rsc'&&R?.ready){const n=R.o.locations.length();$('#rft').textContent=Math.max(1,Math.round(e.target.value/1000*n))+' / '+n}});
+document.addEventListener('change',e=>{if(e.target.id=='rsc'&&R?.ready)A.jump(R.o.locations.cfiFromPercentage(e.target.value/1000))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R)save(true)});window.addEventListener('pagehide',()=>{if(R)save(true)});
+/* menu Aa */
+function applyRs(){const r=S.rs,[c,bg]=TH[r.th],t=R.rend.themes;$('#rd').style.cssText=`background:${bg};color:${c};--pg:${bg}`;t.override('color',c,true);t.override('background',bg);t.fontSize(r.fs+'%');t.override('line-height',r.lh,true);t.override('text-align',r.al,true);FN[r.font]?t.override('font-family',FN[r.font],true):t.removeOverride('font-family');$('#rv').style.padding='0 '+r.mg+'vw';try{R.rend.resize()}catch(e){}redrawAnn();rulApply()}
+function aa(t='tx',re){R.aat=t;const r=S.rs,ch=(k,v,l,x='')=>`<button class="chip ${r[k]==v?'on':''}" data-a="rs" data-i="${k}:${v}" style="${x}">${l}</button>`,st=(k,l,u)=>`<div class="flex items-center justify-between py-2"><span class="text-sm">${l}</span><div class="flex items-center gap-3"><button class="ic" data-a="rsn" data-i="${k}:-1"><i data-lucide="minus"></i></button><b style="min-width:52px;text-align:center">${k=='lh'?r[k].toFixed(1):r[k]}${u}</b><button class="ic" data-a="rsn" data-i="${k}:1"><i data-lucide="plus"></i></button></div></div>`;
+ sheet(`<div class="flex gap-2 mb-3">${[['tx','Teks'],['lt','Pencahayaan']].map(([k,l])=>`<button class="chip ${k==t?'on':''}" data-a="aatab" data-i="${k}">${l}</button>`).join('')}</div>`+(t=='tx'?`<p class="lb mb-1">Font</p><div class="flex flex-wrap gap-2 mb-2">${ch('font','orig','Asli')}${ch('font','sans','Sans','font-family:DM Sans')}${ch('font','lit','Literata','font-family:Literata,serif')}${ch('font','mer','Merriweather','font-family:Merriweather,serif')}</div>${st('fs','Ukuran font','%')}${st('lh','Spasi baris','')}${st('mg','Margin','%')}<p class="lb mb-1 mt-2">Mode Baca</p><div class="flex gap-2">${ch('fl','paginated','Halaman')}${ch('fl','scrolled-doc','Scroll')}</div><p class="lb mb-1 mt-2">Perataan</p><div class="flex gap-2">${ch('al','left','Kiri')}${ch('al','justify','Rata kiri-kanan')}</div><button class="flex items-center justify-between w-full mt-4 py-1 text-left" data-a="rsru"><span class="pr-3"><b class="text-sm" style="display:block">Garis Bantu Fokus (Reading Ruler)</b><span class="mut" style="font-size:11.5px">Pita sorotan lembut; geser lewat pegangan di tepi kanan</span></span><span class="tgl ${r.ru?'on':''}"><i></i></span></button>`:`<div class="flex gap-3">${[['Putih',0],['Sepia',1],['Dark / AMOLED',2]].map(([l,i])=>`<button data-a="rs" data-i="th:${i}" class="flex-1 py-5 rounded-2xl text-sm font-bold" style="background:${TH[i][1]};color:${TH[i][0]};border:2px solid ${r.th==i?'var(--ac)':'var(--ln)'}">${l}</button>`).join('')}</div>`));
+ $('#ov').style.background='transparent';if(re)$('#ov .sh').style.animation='none'}
+A.aa=()=>aa();A.aatab=t=>aa(t,1);
+A.rs=async v=>{const[k,x]=v.split(':');S.rs[k]=k=='th'?+x:x;persist();if(k=='fl'&&R){const id=R.b.id,cfi=R.b.cfi;try{R.o.destroy()}catch(e){}$('#rv').innerHTML='';await openReader(id,cfi);aa('tx',1);return}applyRs();aa(R.aat,1)};
+A.rsn=v=>{const[k,d]=v.split(':'),m={fs:[70,200,10],lh:[1.2,2.2,.1],mg:[0,15,1]}[k];S.rs[k]=Math.round(Math.min(m[1],Math.max(m[0],S.rs[k]+d*m[2]))*10)/10;applyRs();persist();aa(R.aat,1)};
+/* TOC: Bab / Bookmark / Catatan */
+const pgOf=x=>`Hal. ${x.loc||'-'} · ${Math.round((x.pct||0)*100)}%`,hlOf=id=>R.b.hls.find(h=>h.id==id),annSave=()=>{R.b.upd=Date.now();return save()};
+function tocTab(t='ch'){const b=R.b,cur=hb(R.href),cf=R.cf||'';
+ let h=`<div class="flex gap-2 mb-3">${[['ch','Bab'],['bm','Bookmark'],['nt','Catatan']].map(([k,l])=>`<button class="chip ${k==t?'on':''}" data-a="toctab" data-i="${k}">${l}</button>`).join('')}</div><div style="max-height:62vh;overflow:auto">`;
+ if(t=='ch')h+=R.toc.map(c=>{const on=hb(c.href)==cur;return `<button class="row" data-a="jump" data-i="${esc(c.href)}" style="padding-left:${4+c.d*16}px;${on?'color:var(--ac);font-weight:700':''}"><span class="dot" style="background:${on?'var(--ac)':'transparent'}"></span><span>${esc(c.label.trim())}</span></button>`}).join('')||empty('Belum ada daftar isi','Buku ini tidak memuat TOC.');
+ if(t=='bm')h+=live(b.bm).sort(byPos).map(x=>`<div class="row"><button class="flex-1 text-left" data-a="jumpc" data-i="${esc(x.cfi)}"><p class="t">${esc(x.label)}</p><p class="a">${pgOf(x)}</p></button><button class="ic" data-a="delbm" data-i="${x.id}"><i data-lucide="trash-2"></i></button></div>`).join('')||empty('Belum ada bookmark','Buka menu ⋮ lalu pilih “Tambahkan Bookmark”.');
+ if(t=='nt'){const L=live(b.hls).filter(x=>!cf||x.c==cf).sort(byPos);
+  h+=`<button class="btn btn2 mb-3" data-a="expnotes" style="font-size:13px;padding:12px 16px"><i data-lucide="file-down"></i>Export Semua Catatan Buku Ini (.md / .txt)</button><div class="flex items-center gap-3 mb-2"><button class="chip ${cf?'':'on'}" data-a="cfil" data-i="">Semua</button>${Object.entries(HC).map(([k,v])=>`<button class="sw ${cf==k?'cur':''}" data-a="cfil" data-i="${k}" style="--c:${v[1]}" aria-label="${v[0]}"></button>`).join('')}</div>`;
+  h+=L.map(x=>`<div class="row" style="align-items:flex-start"><button class="flex-1 text-left" data-a="jumpc" data-i="${esc(x.cfi)}"><p style="white-space:normal;border-left:4px solid ${(HC[x.c]||HC.yellow)[1]};padding-left:9px;font-size:13px;line-height:1.45">${esc(x.q.length>220?x.q.slice(0,220)+'…':x.q)}</p>${x.text?`<p class="text-sm mt-2" style="display:flex;gap:6px"><i data-lucide="message-square-text" style="width:15px;height:15px;flex:none;margin-top:2px;color:var(--ac)"></i><span>${esc(x.text)}</span></p>`:''}<p class="a mt-1">${pgOf(x)}${x.label?' · '+esc(x.label):''}</p></button><div class="flex flex-col"><button class="ic" style="width:34px;height:34px" data-a="ntsh" data-i="${x.id}"><i data-lucide="share-2"></i></button><button class="ic" style="width:34px;height:34px" data-a="nted" data-i="${x.id}"><i data-lucide="pencil"></i></button><button class="ic" style="width:34px;height:34px" data-a="delnote" data-i="${x.id}"><i data-lucide="trash-2"></i></button></div></div>`).join('')||empty(cf?'Tidak ada highlight warna ini':'Belum ada catatan','Blok teks di buku, lalu pilih warna atau tambah komentar.')}
+ sheet(h+'</div>');R.tt=t}
+A.toc=()=>tocTab();A.toctab=t=>tocTab(t);A.cfil=v=>{R.cf=v;tocTab('nt')};
+/* FIX 2: Lompat bab dengan kunci R.jumping agar tidak looping di mode scroll */
+function alignTo(r,h){try{if(R!==r||typeof h!=='string'||h.startsWith('epubcfi'))return;const[href,frag]=h.split('#'),sec=r.o.spine.get(href);if(!sec)return;const m=r.rend.manager,v=m.views.find(sec);if(!v||!v.element)return;
+ let top=v.element.getBoundingClientRect().top;if(frag){try{const loc=v.contents.locationOf('#'+frag);if(loc&&loc.top)top+=loc.top}catch(e){}}
+ const d=top-($('#rv').getBoundingClientRect().top+4);if(Math.abs(d)>2)m.scrollBy(0,d,true)}catch(e){}}
+A.jump=async h=>{closeOv();if(!R||!h)return;const r=R;r.jumping=1;try{await new Promise(ok=>flip(1,async()=>{try{await r.rend.display(h)}catch(e){}ok()}));
+ if(S.rs.fl==='scrolled-doc')[80,350,800].forEach(ms=>setTimeout(()=>alignTo(r,h),ms))}finally{setTimeout(()=>{if(R===r){r.jumping=0;try{const l=r.rend.currentLocation(),c=l?.start?.cfi;if(c&&c!=r.b.cfi){r.b.cfi=c;r.b.lastRead=Date.now();r.b.upd=Date.now();if(r.ready)r.b.progress=Math.max(0,Math.min(1,r.o.locations.percentageFromCfi(c)));save()}}catch(e){}upd()}},1100)}};
+A.jumpc=c=>A.jump(c);A.readat=(id,t)=>openReader(id,t.dataset.k);
+A.delbm=id=>{const x=R.b.bm.find(y=>y.id==id);if(!x)return;x.del=1;x.u=Date.now();annSave();upd();tocTab('bm')};
+A.delnote=id=>{doDelHl(id);tocTab('nt')};
+A.nted=id=>{const h=hlOf(id);S.tmp.cm={hid:id,c:h.c,from:'toc'};cmSheet()};
+A.ntsh=id=>shareSheet(hlOf(id));
+
+/* ---------- Highlight: gambar, buat, hapus ---------- */
+const hlSty=c=>{const dk=S.rs.th==2||(S.rs.th==3&&AP.dark);return{fill:(HC[c]||HC.yellow)[1],'fill-opacity':dk?'.4':'.5','mix-blend-mode':dk?'normal':'multiply'}};
+function markHl(h){if(!R)return;try{R.rend.annotations.remove(h.cfi,'highlight');R.rend.annotations.highlight(h.cfi,{id:h.id},null,'hl',hlSty(h.c))}catch(e){}}
+function unmarkHl(h){try{R.rend.annotations.remove(h.cfi,'highlight')}catch(e){}}
+function redrawAnn(){if(!R?.b)return;R.b.hls.forEach(h=>h.del?unmarkHl(h):markHl(h))}
+const posOf=cfi=>{try{if(R.ready)return[Math.round(R.o.locations.percentageFromCfi(cfi)*1e4)/1e4,R.o.locations.locationFromCfi(cfi)+1]}catch(e){}return[R.b.progress||0,R.cur||0]};
+function addHl(s,c,text=''){const b=R.b,now=Date.now(),ex=live(b.hls).find(x=>x.cfi==s.cfi);
+ if(ex){ex.c=c;if(text)ex.text=text;ex.u=now;markHl(ex);return ex}
+ const[pct,loc]=posOf(s.cfi),h={id:uid(),cfi:s.cfi,q:s.q.slice(0,1200),c,text,t:now,u:now,loc,pct,label:chap(R.href)||''};b.hls.push(h);markHl(h);return h}
+function doDelHl(id){const h=hlOf(id);if(!h)return;h.del=1;h.u=Date.now();unmarkHl(h);annSave();hideSm(1);toast('Highlight dihapus','trash-2')}
+function hlAt(e,c){if(!c||e.clientX==null)return;for(const h of live(R.b.hls)){if(sp(h.cfi)!==c.sectionIndex)continue;try{const r=c.range(h.cfi);if(r&&[...r.getClientRects()].some(q=>e.clientX>=q.left-3&&e.clientX<=q.right+3&&e.clientY>=q.top-3&&e.clientY<=q.bottom+3))return h}catch(x){}}}
+
+/* ---------- Floating selection menu ---------- */
+function placeSm(c,rs,hid){const m=$('#smn'),fr=c.window.frameElement;if(!rs.length||!fr)return;const f=fr.getBoundingClientRect(),cur=hid?hlOf(hid)?.c:'';
+ m.querySelectorAll('.sw').forEach(s=>s.classList.toggle('cur',s.dataset.i==cur));m.classList.toggle('hm',!!hid);m.classList.add('on');
+ const w=m.offsetWidth,hh=m.offsetHeight;let L=1e9,Rr=-1e9;rs.forEach(q=>{L=Math.min(L,q.left);Rr=Math.max(Rr,q.right)});
+ const cx=f.left+(L+Rr)/2,top=f.top+rs[0].top,bot=f.top+rs[rs.length-1].bottom,x=Math.min(innerWidth-w/2-8,Math.max(w/2+8,cx));let y=top-hh-16,bl=0;
+ if(y<60){y=bot+18;bl=1}if(y+hh>innerHeight-50)y=Math.max(60,innerHeight-50-hh);
+ m.style.left=x+'px';m.style.top=y+'px';m.style.setProperty('--dx',Math.max(-w/2+18,Math.min(w/2-18,cx-x))+'px');m.classList.toggle('bl',!!bl);R.sm=1}
+const rectsOf=r=>[...r.getClientRects()].filter(q=>q.width>1&&q.height>1);
+function showSm(c){const s=c.window.getSelection();if(s.rangeCount)placeSm(c,rectsOf(s.getRangeAt(0)))}
+function showHl(h,c){R.hid=h.id;R.sel=null;R.sc=c;try{placeSm(c,rectsOf(c.range(h.cfi)),h.id)}catch(e){}}
+function hideSm(clr){if(!R)return;dicHide();$('#smn').classList.remove('on');R.sm=0;R.hid=null;R.sel=null;if(clr){try{R.sc?.window.getSelection().removeAllRanges()}catch(e){}}}
+A.hlc=c=>{if(!R||!(R.sel||R.hid))return;const hid=R.hid;if(hid){const h=hlOf(hid);h.c=c;h.u=Date.now();markHl(h)}else addHl(R.sel,c);S.rs.hc=c;annSave();hideSm(1);toast(hid?'Warna diganti':'Teks di-highlight','highlighter')};
+A.hldel=()=>{const h=hlOf(R.hid);if(!h)return;const id=h.id;h.text?ask('Hapus highlight?','Komentar pada kutipan ini ikut terhapus.','Hapus',()=>doDelHl(id)):doDelHl(id)};
+async function copyTxt(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}toast('Teks disalin','copy')}
+A.scopy=()=>{const t=R.hid?hlOf(R.hid)?.q:R.sel?.q;if(!t)return;copyTxt(t);hideSm(1)};
+A.sshare=()=>{const h=R.hid?hlOf(R.hid):null,o=h||(R.sel?{q:R.sel.q,text:'',c:S.rs.hc||'yellow'}:null);if(!o)return;hideSm(1);shareSheet(o)};
+A.cmt=()=>{const h=R.hid?hlOf(R.hid):null;if(!h&&!R.sel)return;S.tmp.cm={hid:h?.id,sel:R.sel,c:h?h.c:(S.rs.hc||'yellow'),from:'rd'};hideSm(1);cmSheet()};
+
+/* ---------- Komentar (bottom-sheet) ---------- */
+function cmSheet(){const m=S.tmp.cm,h=m.hid?hlOf(m.hid):null,q=h?h.q:m.sel.q;
+ sheet(`<h3 class="text-lg mb-2">${h?.text?'Ubah Komentar':'Tambah Komentar'}</h3><p class="mut text-sm mb-3" id="cmq" style="border-left:4px solid ${HC[m.c][1]};padding-left:10px;max-height:96px;overflow:auto">${esc(q.slice(0,300))}${q.length>300?'…':''}</p><div class="flex gap-3 mb-3" id="cmc">${Object.entries(HC).map(([k,v])=>`<button class="sw ${k==m.c?'cur':''}" data-a="cmcol" data-i="${k}" style="--c:${v[1]}" aria-label="${v[0]}"></button>`).join('')}</div><textarea id="cmt" class="in" rows="4" placeholder="Tulis catatan atau opinimu tentang kutipan ini…">${esc(h?.text||'')}</textarea><div class="flex gap-2"><button class="btn btn2" data-a="x">Batal</button><button class="btn" data-a="cmsave">Simpan</button></div>`);setTimeout(()=>$('#cmt')?.focus(),160)}
+A.cmcol=(c,t)=>{S.tmp.cm.c=c;document.querySelectorAll('#cmc .sw').forEach(s=>s.classList.toggle('cur',s===t));$('#cmq').style.borderLeftColor=HC[c][1]};
+A.cmsave=()=>{const m=S.tmp.cm,v=$('#cmt').value.trim();
+ if(m.hid){const h=hlOf(m.hid);h.text=v;h.c=m.c;h.u=Date.now();markHl(h)}else addHl(m.sel,m.c,v);
+ S.rs.hc=m.c;annSave();closeOv();toast(v?'Komentar disimpan':'Highlight disimpan','message-square-text');if(m.from=='toc')tocTab('nt')};
+
+/* ---------- Bookmark + menu titik tiga ---------- */
+const closeRm=()=>$('#rmn').classList.remove('on');
+A.rmenu=()=>{hideSm(1);const on=!!bmAt();$('#rmp').innerHTML=`<button class="rmi" data-a="bmtoggle"><i data-lucide="${on?'bookmark-minus':'bookmark-plus'}"></i>${on?'Hapus Bookmark':'Tambahkan Bookmark'}</button><button class="rmi" data-a="mtoc" data-i="bm"><i data-lucide="bookmark"></i>Daftar Bookmark<small>${live(R.b.bm).length}</small></button><button class="rmi" data-a="mtoc" data-i="nt"><i data-lucide="highlighter"></i>Highlight &amp; Catatan<small>${live(R.b.hls).length}</small></button><button class="rmi" data-a="tts"><i data-lucide="${TT.on?'volume-x':'volume-2'}"></i>${TT.on?'Hentikan bacaan':'Bacakan lisan'}</button><button class="rmi" data-a="amb"><i data-lucide="headphones"></i>Suara Latar (Ambient)<small>${AM.v?AM.names[AM.v.t]:'Mati'}</small></button><button class="rmi" data-a="expnotes"><i data-lucide="file-down"></i>Export Catatan (.md / .txt)</button>`;icons();$('#rmn').classList.add('on')};
+A.rmx=(_,t,e)=>{if(e.target===t)closeRm()};A.mtoc=t=>{closeRm();tocTab(t)};
+A.bmtoggle=()=>{closeRm();const b=R.b,x=bmAt(),now=Date.now();
+ if(x){x.del=1;x.u=now;toast('Bookmark dihapus','bookmark-minus')}else{b.bm.push({id:uid(),cfi:b.cfi,loc:R.cur,pct:b.progress,t:now,u:now,label:chap(R.href)||'Halaman '+(R.cur||'')});toast('Halaman ditandai','bookmark-check');navigator.vibrate?.(12)}
+ annSave();upd()};
+
+/* ---------- Export catatan (.md / .txt) ---------- */
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||'buku';
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
+function notesDoc(b,f){const md=f=='md',H=live(b.hls).sort(byPos),B=live(b.bm).sort(byPos),pg=x=>`Hal. ${x.loc||'-'} (${Math.round((x.pct||0)*100)}%)`,L=[],
+ dt=new Date().toLocaleDateString('id',{day:'numeric',month:'long',year:'numeric'});
+ L.push(md?`# ${b.title}`:b.title.toUpperCase(),md?`*${b.author}*`:b.author,'',`Diekspor ${dt} · ${H.length} highlight/catatan · ${B.length} bookmark`,'');
+ if(H.length){L.push(md?'## Highlight & Catatan':'HIGHLIGHT & CATATAN','');H.forEach((x,i)=>{const n=HC[x.c]||HC.yellow,q=x.q.replace(/\s+/g,' ');
+  L.push(md?`> ${q}`:`${i+1}. "${q}"`);if(x.text)L.push('',md?`**Catatan:** ${x.text.replace(/\n/g,'  \n')}`:`   Catatan: ${x.text.replace(/\n/g,'\n   ')}`);
+  L.push('',(md?'— ':'   ')+[pg(x),x.label,(md?n[2]+' ':'')+n[0]].filter(Boolean).join(' · '),'')})}
+ if(B.length){L.push(md?'## Bookmark':'BOOKMARK','');B.forEach(x=>L.push(`- ${x.label} — ${pg(x)}`));L.push('')}
+ return L.join('\n')}
+A.expnotes=()=>{closeRm();const nh=live(R.b.hls).length,nb=live(R.b.bm).length;if(!nh&&!nb)return toast('Belum ada catatan atau bookmark','info');
+ sheet(`<h3 class="text-lg mb-1">Export Catatan</h3><p class="mut text-sm mb-3">${nh} highlight/catatan · ${nb} bookmark</p><button class="row" data-a="expdo" data-i="md"><i data-lucide="file-text"></i>Markdown (.md)</button><button class="row" data-a="expdo" data-i="txt"><i data-lucide="align-left"></i>Teks biasa (.txt)</button>`)};
+A.expdo=f=>{const b=R.b;dl(new Blob([notesDoc(b,f)],{type:(f=='md'?'text/markdown':'text/plain')+';charset=utf-8'}),`catatan-${slug(b.title)}.${f}`);closeOv();toast('Catatan diekspor','file-down')};
+
+/* ---------- Bagikan Kutipan (kartu gambar) ---------- */
+const QT={paper:'Minimalist Paper',dark:'Dark Editorial',pastel:'Gradient Pastel'},qcK=()=>Math.min(300,innerWidth-80)/1080;
+const h2i=()=>window.htmlToImage?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+function shareSheet(o){const b=R.b;S.qc={o:{q:o.q,text:o.text||'',c:o.c||'yellow'},th:S.rs.qt||'paper',cm:!!o.text,b:{title:b.title,author:b.author,cover:b.cover},blob:null,n:0};
+ sheet(`<div class="flex items-center mb-3"><h3 class="text-xl flex-1">Bagikan Kutipan</h3><button class="ic" data-a="x"><i data-lucide="x"></i></button></div><div style="display:grid;place-items:center;margin-bottom:14px"><div style="width:${1080*qcK()}px;height:${1350*qcK()}px;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px -12px #0007"><div id="qcs" style="width:1080px;height:1350px;transform:scale(${qcK()});transform-origin:0 0">${qcHTML()}</div></div></div><div class="flex gap-2 mb-3" style="overflow-x:auto">${Object.entries(QT).map(([i,l])=>`<button class="chip ${S.qc.th==i?'on':''}" data-a="qth" data-i="${i}" style="white-space:nowrap">${l}</button>`).join('')}</div>${S.qc.o.text?`<button class="row ${S.qc.cm?'on':''}" data-a="qcm"><span class="ck2"><i data-lucide="check"></i></span>Tampilkan komentar pribadi</button>`:''}<div class="flex gap-2 mt-3"><button class="btn btn2" data-a="qdl"><i data-lucide="download"></i>Unduh PNG</button><button class="btn" data-a="qsh"><i data-lucide="share-2"></i>Bagikan</button></div>`);qcRender()}
+function qcUpd(){const s=S.qc;$('#qcs').innerHTML=qcHTML();document.querySelectorAll('[data-a=qth]').forEach(b=>b.classList.toggle('on',b.dataset.i==s.th));$('[data-a=qcm]')?.classList.toggle('on',s.cm);qcRender()}
+A.qth=k=>{S.qc.th=k;S.rs.qt=k;persist();qcUpd()};A.qcm=()=>{S.qc.cm=!S.qc.cm;qcUpd()};
+async function qcMake(){const s=S.qc;await h2i();try{await document.fonts?.ready}catch(e){}const nd=$('#qcard');if(!nd)throw 0;const o={width:1080,height:1350,pixelRatio:1};
+ if(!s.warm&&/^((?!chrome|android).)*safari/i.test(navigator.userAgent)){s.warm=1;await htmlToImage.toBlob(nd,o)}return htmlToImage.toBlob(nd,o)}
+function qcRender(){const s=S.qc,id=++s.n;s.blob=null;clearTimeout(s.tm);s.tm=setTimeout(async()=>{try{const b=await qcMake();if(S.qc===s&&id===s.n)s.blob=b}catch(e){}},400)}
+async function qcGet(){const s=S.qc;if(s.blob)return s.blob;clearTimeout(s.tm);try{return s.blob=await qcMake()}catch(e){toast('Gagal membuat gambar','alert-circle')}}
+A.qdl=async()=>{const b=await qcGet();if(!b)return;dl(b,`kutipan-${slug(S.qc.b.title)}.png`);toast('Gambar diunduh','download')};
+A.qsh=async()=>{const s=S.qc,b=await qcGet();if(!b)return;const f=new File([b],`kutipan-${slug(s.b.title)}.png`,{type:'image/png'}),d={files:[f],title:s.b.title,text:`“${s.o.q.slice(0,120)}” — ${s.b.author}, ${s.b.title}`};
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share(d)}catch(e){if(e.name!='AbortError'){dl(b,f.name);toast('Share gagal, gambar diunduh','download')}}}else{dl(b,f.name);toast('Share tidak didukung, gambar diunduh','download')}};
+function qcHTML(){const s=S.qc,o=s.o,b=s.b,col=(HC[o.c]||HC.yellow)[1],q0=o.q.replace(/\s+/g,' ').trim(),q=q0.length>700?q0.slice(0,700).trim()+'…':q0,n=q.length,eq=esc(q),
+ c0=s.cm&&o.text?o.text.trim():'',cm=c0.length>320?c0.slice(0,320).trim()+'…':c0,fz=n<90?72:n<170?60:n<280?50:n<420?42:n<620?35:30,cz=cm.length>180?30:36,
+ cv=w=>b.cover?`<img src="${b.cover}" style="width:${w}px;height:${w*1.5}px;object-fit:cover;border-radius:6px;box-shadow:0 8px 20px -6px #0006;flex:none">`:'',
+ ttl=esc(b.title.length>70?b.title.slice(0,70)+'…':b.title),au=esc(b.author),
+ base='width:1080px;height:1350px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;position:relative;';
+ if(s.th=='dark')return `<div id="qcard" style="${base}background:#0e0e10;background-image:radial-gradient(circle at 92% 0,${col}2e,transparent 46%);color:#f3efe6;padding:110px 100px 90px"><div style="display:flex;align-items:center;gap:20px;font:700 26px 'DM Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:${col}"><span style="width:16px;height:16px;border-radius:50%;background:${col}"></span>Kutipan Pilihan</div><div style="width:140px;height:8px;background:${col};margin:40px 0 20px"></div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px"><p style="margin:0;font:600 ${fz}px/1.32 Newsreader,Georgia,serif;letter-spacing:-.01em">${eq}</p>${cm?`<div style="border:2px solid #ffffff24;border-radius:28px;padding:36px 40px"><div style="font:700 22px 'DM Sans',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:${col};margin-bottom:16px">Catatanku</div><div style="font:400 ${cz-2}px/1.5 'DM Sans',sans-serif;opacity:.84">${esc(cm)}</div></div>`:''}</div><div style="display:flex;align-items:center;gap:30px;border-top:2px solid #ffffff22;padding-top:40px">${cv(76)}<div style="min-width:0"><div style="font:600 40px/1.2 Newsreader,Georgia,serif">${ttl}</div><div style="font:500 26px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-top:10px">${au}</div></div></div></div>`;
+ if(s.th=='pastel')return `<div id="qcard" style="${base}background:linear-gradient(150deg,#ffd6ea 0%,#dccfff 50%,#c8f1e4 100%);color:#35294a;padding:84px;justify-content:center"><div style="position:absolute;width:520px;height:520px;border-radius:50%;background:#ffffff55;top:-160px;right:-140px"></div><div style="position:absolute;width:420px;height:420px;border-radius:50%;background:#ffffff40;bottom:-140px;left:-120px"></div><div style="position:relative;flex:1;background:#ffffffbd;border:3px solid #ffffffd9;border-radius:64px;padding:80px 80px 64px;display:flex;flex-direction:column;box-shadow:0 40px 80px -30px #5b3f9040"><div style="font:500 200px/1 Newsreader,Georgia,serif;color:${col};height:90px;text-align:center">“</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:48px"><p style="margin:0;font:500 ${fz-2}px/1.4 Newsreader,Georgia,serif;text-align:center">${eq}</p>${cm?`<div style="background:${col}59;border-radius:36px;padding:32px 40px;font:500 ${cz-2}px/1.5 'DM Sans',sans-serif">${esc(cm)}</div>`:''}</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:34px">${cv(64)}<div style="font:600 38px/1.2 Newsreader,Georgia,serif;margin-top:10px">${ttl}</div><div style="font:700 24px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.6">${au}</div></div></div></div>`;
+ return `<div id="qcard" style="${base}background:#f4eee1;background-image:radial-gradient(circle at 15% 10%,#fffaf0,transparent 55%),radial-gradient(circle at 90% 95%,#e9dec6,transparent 50%);color:#2a241c;padding:120px 110px 96px"><div style="font:500 240px/1 Newsreader,Georgia,serif;color:${col};height:110px">“</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px"><p style="margin:0;font:500 ${fz}px/1.4 Newsreader,Georgia,serif"><span style="background:linear-gradient(transparent 60%,${col}88 60%,${col}88 94%,transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone">${eq}</span></p>${cm?`<p style="margin:0;font:italic 500 ${cz}px/1.5 Newsreader,Georgia,serif;opacity:.78;border-left:6px solid ${col};padding-left:32px">${esc(cm)}</p>`:''}</div><div style="border-top:2px solid #2a241c26;padding-top:40px;display:flex;align-items:center;gap:30px">${cv(76)}<div style="min-width:0"><div style="font:600 40px/1.2 Newsreader,Georgia,serif">${ttl}</div><div style="font:700 26px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.55;margin-top:10px">${au}</div></div></div></div>`}
+$('#smn').addEventListener('pointerdown',e=>{if(R)R.md=Date.now();e.preventDefault()});
+
+/* ---------- Sinkron anotasi ---------- */
+async function pullBook(b){if(!S.user||!navigator.onLine)return;
+ try{const s=await fb.fs.collection('users').doc(S.user.uid).collection('books').doc(b.id).get();if(!s.exists||R?.b!==b)return;const r=migB(s.data());
+  if(ahead(r.hls,b.hls)||ahead(r.bm,b.bm)){const h=mrg(b.hls,r.hls),m=mrg(b.bm,r.bm);b.hls=h;b.bm=m;if(ahead(h,r.hls)||ahead(m,r.bm)){b.sy=0;pushSoon()}await persist();redrawAnn();upd()}}catch(e){}}
+/* pencarian dalam buku */
+A.rsearch=()=>{sheet(`<h3 class="text-xl mb-3">Cari di dalam buku</h3><div class="srch" style="background:var(--bg)"><i data-lucide="search"></i><input id="sq" placeholder="Ketik kata atau kalimat…" onkeydown="if(event.key=='Enter')A.dosearch()"><button class="chip on" data-a="dosearch">Cari</button></div><div id="sres" class="mt-3" style="max-height:55vh;overflow:auto"></div>`);setTimeout(()=>$('#sq').focus(),80)};
+A.dosearch=async()=>{const q=$('#sq').value.trim(),o=R.o,out=[];if(q.length<2)return toast('Minimal 2 huruf','info');$('#sres').innerHTML='<div class="sk h-14 mb-2"></div><div class="sk h-14 mb-2"></div><div class="sk h-14"></div>';
+ try{for(const it of o.spine.spineItems){await it.load(o.load.bind(o));const r=it.find(q);it.unload();r.forEach(x=>out.push({...x,href:it.href}));if(out.length>=80)break}}catch(e){}
+ R.res=out;$('#sres').innerHTML=out.length?out.map((x,i)=>`<button class="row" data-a="gores" data-i="${i}" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="a" style="color:var(--ac)">${R.ready?'Hal. '+(o.locations.locationFromCfi(x.cfi)+1)+' · ':''}${esc(chap(x.href)||'Bagian buku')}</span><span class="text-sm" style="line-height:1.45">${hl(esc(x.excerpt),q)}</span></button>`).join(''):empty('Tidak ditemukan','Coba kata lain.')};
+A.gores=i=>{const x=R.res[i];A.jump(x.cfi);setTimeout(()=>{if(!R)return;R.hl=x.cfi;R.rend.annotations.highlight(x.cfi,{},null,'hl',{fill:'#ffd54a','fill-opacity':'.6','mix-blend-mode':'multiply'})},500)};
+A.rclose=async()=>{if(!R)return;const r=R;R=null;amStop();ttsStop(1);trHide();hideSm();closeRm();$('#rib').classList.remove('on');clearInterval(r.timer);r.b.upd=Date.now();try{r.o.destroy()}catch(e){}$('#rd').classList.add('hidden');$('#rv').innerHTML='';$('#rv').style.padding='';rulApply();dicHide();await save(true);render(false)};
+
+/* ---------- 1) Instant Dictionary ---------- */
+const DIC={id:0,cache:new Map(),au:null,word:'',audio:'',a:null};
+const dicClean=q=>{const t=String(q||'').trim();if(!t||/\s/.test(t))return'';const w=t.replace(/[’‘]/g,"'").replace(/^[^\p{L}]+|[^\p{L}]+$/gu,'');return/^\p{L}[\p{L}'-]{0,38}$/u.test(w)?w.toLowerCase():''};
+const dicPos=p=>({noun:'Noun',verb:'Verb',adjective:'Adjective',adverb:'Adverb'})[p]||(p?p[0].toUpperCase()+p.slice(1):'');
+function dicHide(){DIC.id++;$('#dic')?.classList.remove('on')}
+function dicPlace(){const e=$('#dic'),a=DIC.a;if(!e||!a||!e.classList.contains('on'))return;
+ const m=$('#smn'),bl=m.classList.contains('bl'),w=e.offsetWidth,h=e.offsetHeight,H=$('#rd').clientHeight,mt=parseFloat(m.style.top)||0,mh=m.offsetHeight,lo=62,hi=H-48,
+ x=Math.min(innerWidth-w/2-8,Math.max(w/2+8,a.cx));let edge,up;
+ if(!bl){up=0;edge=a.bot+12;if(edge+h>hi){up=1;edge=mt-8}}
+ else{up=1;edge=a.top-12;if(edge-h<lo){up=0;edge=mt+mh+8;if(edge+h>hi)edge=Math.max(lo,hi-h)}}
+ e.style.left=(x-w/2)+'px';
+ if(up){e.style.top='';e.style.bottom=(H-edge)+'px'}else{e.style.bottom='';e.style.top=edge+'px'}}
+function dicDraw(h){const e=$('#dic');e.innerHTML=h;icons();dicPlace()}
+const dicHead=(w,ph)=>`<div class="dch"><b class="dcw">${esc(w)}</b>${ph?`<span class="dcp">${esc(ph)}</span>`:''}<button class="dcs" data-a="dicsay" aria-label="Dengarkan pelafalan"><i data-lucide="volume-2"></i></button></div>`;
+async function dicLookup(w){if(DIC.cache.has(w))return DIC.cache.get(w);
+ const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w),{signal:AbortSignal.timeout?.(8000)});
+ if(r.status==404){DIC.cache.set(w,null);return null}
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ const j=await r.json(),d=Array.isArray(j)?j:[],ph=d.flatMap(x=>x.phonetics||[]),au=ph.map(p=>p.audio||'').filter(Boolean).map(u=>u.startsWith('//')?'https:'+u:u).filter(u=>/^https?:/.test(u)),
+ o={w:d[0]?.word||w,ph:d.find(x=>x.phonetic)?.phonetic||ph.find(p=>p.text)?.text||'',au:au.find(u=>/-us\./.test(u))||au[0]||'',m:[]};
+ d.forEach(x=>(x.meanings||[]).forEach(m=>{const df=m.definitions?.[0]?.definition;if(df&&!o.m.some(y=>y.p==m.partOfSpeech))o.m.push({p:m.partOfSpeech,d:df})}));
+ o.m=o.m.slice(0,2);DIC.cache.set(w,o);return o}
+async function dicShow(c,q){const w=dicClean(q);if(!w)return dicHide();
+ let rs=[];try{const s=c.window.getSelection(),fr=c.window.frameElement;if(!s.rangeCount||!fr)return dicHide();rs=rectsOf(s.getRangeAt(0));if(!rs.length)return dicHide();
+  const f=fr.getBoundingClientRect();let L=1e9,Rr=-1e9;rs.forEach(x=>{L=Math.min(L,x.left);Rr=Math.max(Rr,x.right)});
+  DIC.a={top:f.top+rs[0].top,bot:f.top+rs[rs.length-1].bottom,cx:f.left+(L+Rr)/2}}catch(e){return dicHide()}
+ const id=++DIC.id;DIC.word=w;DIC.audio='';
+ $('#dic').classList.add('on');dicDraw(dicHead(w,'')+'<div class="sk" style="height:13px;width:85%;margin-top:12px"></div><div class="sk" style="height:13px;width:60%;margin-top:7px"></div>');
+ if(!DIC.cache.has(w)&&!navigator.onLine)return dicDraw(dicHead(w,'')+'<p class="dcn">Sedang offline — definisi butuh koneksi internet.</p>');
+ try{const o=await dicLookup(w);if(id!==DIC.id)return;
+  if(!o||!o.m.length)return dicDraw(dicHead(w,'')+'<p class="dcn">Definisi tidak ditemukan. Kamus ini hanya mencakup kata berbahasa Inggris.</p>');
+  DIC.audio=o.au;dicDraw(dicHead(o.w,o.ph)+o.m.map(m=>`<div class="dcm"><span class="dcg">${esc(dicPos(m.p))}</span>${esc(m.d.length>170?m.d.slice(0,167).trim()+'…':m.d)}</div>`).join(''))}
+ catch(e){if(id!==DIC.id)return;dicDraw(dicHead(w,'')+'<p class="dcn">Gagal memuat definisi. Periksa koneksi lalu blok kata lagi.</p>')}}
+A.dicsay=()=>{const w=DIC.word;if(!w)return;
+ const tts=()=>{if(TT.on||!('speechSynthesis'in window))return toast('Audio tidak tersedia','volume-x');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+ if(!DIC.audio)return tts();
+ try{DIC.au?.pause();const a=DIC.au=new Audio(DIC.audio);const p=a.play();p&&p.catch&&p.catch(tts)}catch(e){tts()}};
+
+/* ---------- 2) Reading Ruler ---------- */
+let rulD=0;
+function rulPos(f){const e=$('#rul'),r=$('#rv').getBoundingClientRect(),h=e.offsetHeight||40;f=Math.min(1,Math.max(0,f));e.style.top=(r.top+f*Math.max(0,r.height-h))+'px'}
+function rulApply(){const e=$('#rul');if(!e)return;if(!R||!S.rs.ru){e.classList.remove('on');return}
+ const hx=(TH[S.rs.th]||TH[0])[1],n=parseInt(String(hx).replace('#','').slice(0,6),16)||16777215,L=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255,dk=L<.45,
+ lh=16*(S.rs.fs||100)/100*(S.rs.lh||1.6);
+ e.style.setProperty('--rulb',dk?'#ffffff1c':'#ffc83a3d');e.style.setProperty('--rull',dk?'#ffffff33':'#e0a52c55');
+ e.style.height=Math.round(Math.max(36,lh*1.3))+'px';e.classList.add('on');rulPos(S.rs.rp??.5)}
+A.rsru=()=>{S.rs.ru=S.rs.ru?0:1;persist();rulApply();aa(R.aat,1)};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest?.('#rulh');if(!h||!R)return;e.preventDefault();rulD={dy:e.clientY-$('#rul').getBoundingClientRect().top};try{h.setPointerCapture(e.pointerId)}catch(x){}R.act=Date.now()});
+document.addEventListener('pointermove',e=>{if(!rulD||!R)return;const r=$('#rv').getBoundingClientRect(),h=$('#rul').offsetHeight;S.rs.rp=Math.min(1,Math.max(0,(e.clientY-rulD.dy-r.top)/Math.max(1,r.height-h)));rulPos(S.rs.rp);R.act=Date.now()});
+const rulEnd=()=>{if(rulD){rulD=0;persist()}};
+document.addEventListener('pointerup',rulEnd);document.addEventListener('pointercancel',rulEnd);
+addEventListener('resize',()=>{if(R)rulApply()});
+
+/* ---------- 3) Ambient Sound Mixer ---------- */
+const AM={ctx:null,mg:null,v:null,buf:{},names:{rain:'Hujan Rintik',white:'White Noise',brown:'Brown Noise'}};
+function amCtx(){if(!AM.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AM.ctx=new C();AM.mg=AM.ctx.createGain();AM.mg.gain.value=0;AM.mg.connect(AM.ctx.destination);amVol()}return AM.ctx}
+function amVol(){if(!AM.ctx)return;const v=(S.rs.av??35)/100;AM.mg.gain.setTargetAtTime(v*v*.8,AM.ctx.currentTime,.05)}
+function amNoise(k){if(AM.buf[k])return AM.buf[k];const c=AM.ctx,n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0,mx=0;
+ for(let i=0;i<n;i++){const w=Math.random()*2-1;if(k=='brown'){l=(l+.02*w)/1.02;d[i]=l}else d[i]=w}
+ if(k=='brown'){const e=d[n-1]-d[0];for(let i=0;i<n;i++){d[i]-=e*i/n;mx=Math.max(mx,Math.abs(d[i]))}for(let i=0;i<n;i++)d[i]=d[i]/mx*.9}
+ return AM.buf[k]=b}
+function amKill(){const v=AM.v;if(!v)return;AM.v=null;const c=AM.ctx;clearTimeout(v.tm);
+ try{v.out.gain.cancelScheduledValues(c.currentTime);v.out.gain.setValueAtTime(v.out.gain.value,c.currentTime);v.out.gain.linearRampToValueAtTime(0,c.currentTime+.7)}catch(e){}
+ setTimeout(()=>{v.nodes.forEach(n=>{try{n.stop()}catch(e){}});try{v.out.disconnect()}catch(e){}},800)}
+function amStop(){amKill();setTimeout(()=>{if(!AM.v)try{AM.ctx?.suspend?.()}catch(e){}},900)}
+function amStart(t){const c=amCtx();if(!c)return toast('Perangkat ini belum mendukung audio','volume-x');try{c.resume?.()}catch(e){}amKill();
+ const v=AM.v={t,out:c.createGain(),nodes:[],tm:0},trim={white:.3,brown:.85,rain:.9}[t],
+ flt=(ty,fr,q)=>{const x=c.createBiquadFilter();x.type=ty;x.frequency.value=fr;if(q)x.Q.value=q;return x},
+ pan=p=>{if(!c.createStereoPanner)return null;const s=c.createStereoPanner();s.pan.value=p;return s},
+ lay=(k,fs,gain,p)=>{const s=c.createBufferSource();s.buffer=amNoise(k);s.loop=true;let n=s;fs.forEach(x=>{n.connect(x);n=x});const g=c.createGain();g.gain.value=gain;n.connect(g);const pn=pan(p);if(pn){g.connect(pn);pn.connect(v.out)}else g.connect(v.out);s.start(0,Math.random()*3);v.nodes.push(s)};
+ v.out.gain.setValueAtTime(0,c.currentTime);v.out.gain.linearRampToValueAtTime(trim,c.currentTime+1);v.out.connect(AM.mg);
+ if(t=='white'){lay('white',[flt('lowpass',9500),flt('highpass',60)],1,-.7);lay('white',[flt('lowpass',9500),flt('highpass',60)],1,.7)}
+ if(t=='brown'){lay('brown',[flt('lowpass',900)],1,-.6);lay('brown',[flt('lowpass',900)],1,.6)}
+ if(t=='rain'){lay('white',[flt('highpass',700),flt('lowpass',6000)],.26,-.8);lay('white',[flt('highpass',700),flt('lowpass',6000)],.26,.8);lay('brown',[flt('lowpass',500)],.55,0);
+  const drop=()=>{if(AM.v!==v)return;const t0=c.currentTime,s=c.createBufferSource(),bp=flt('bandpass',1800+Math.random()*4200,2+Math.random()*4),g=c.createGain(),pk=.05+Math.random()*.16,du=.012+Math.random()*.03,pn=pan(Math.random()*2-1);
+   s.buffer=amNoise('white');g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(pk,t0+.002);g.gain.exponentialRampToValueAtTime(.0001,t0+du+.03);
+   s.connect(bp);bp.connect(g);if(pn){g.connect(pn);pn.connect(v.out)}else g.connect(v.out);s.start(t0,Math.random()*3,.08);v.tm=setTimeout(drop,18+Math.random()*90)};drop()}
+ amVol()}
+function amSheet(re){const t=AM.v?.t||'',v=S.rs.av??35,
+ op=(k,ic,l,d)=>`<button class="row amo ${t==k?'on':''}" data-a="amset" data-i="${k}"><span class="ico"><i data-lucide="${ic}"></i></span><span><b>${l}</b><span class="mut">${d}</span></span><span class="ck2"><i data-lucide="check"></i></span></button>`;
+ sheet(`<h3 class="text-xl mb-1">Suara Latar</h3><p class="mut text-sm mb-3">Dibuat langsung di perangkat — tanpa file MP3, tetap jalan offline.</p>`+
+ op('rain','cloud-rain','Hujan Rintik (Soft Rain)','Gerimis lembut dengan tetes acak')+op('white','wind','White Noise (Ruangan Tenang)','Desis rata yang menutup gangguan sekitar')+op('brown','waves','Brown Noise (Hangat Mendalam)','Dengung rendah yang hangat dan dalam')+
+ `<div class="flex items-center gap-3 mt-5"><i data-lucide="volume-1"></i><input type="range" id="amv" min="0" max="100" value="${v}" style="flex:1;accent-color:var(--ac)"><i data-lucide="volume-2"></i><b id="amvl" style="min-width:40px;text-align:right;font-size:13px">${v}%</b></div>`+
+ (t?`<button class="btn btn2 mt-4" data-a="amoff"><i data-lucide="volume-x"></i>Matikan Suara Latar</button>`:''));
+ if(re)$('#ov .sh').style.animation='none'}
+A.amb=()=>{closeRm();amSheet()};
+A.amset=k=>{AM.v?.t==k?amStop():amStart(k);amSheet(1)};
+A.amoff=()=>{amStop();amSheet(1)};
+document.addEventListener('input',e=>{if(e.target.id=='amv'){S.rs.av=+e.target.value;const l=$('#amvl');if(l)l.textContent=S.rs.av+'%';amVol()}});
+document.addEventListener('change',e=>{if(e.target.id=='amv')persist()});
+
+/* ---------- 4a) Double-tap pojok kanan atas = bookmark ---------- */
+function cornerTap(e,c){if(!R||e.clientX==null)return false;
+ const w=document.documentElement.clientWidth,x=e.clientX%w,fr=c?.window?.frameElement,sy=(fr?fr.getBoundingClientRect().top:0)+e.clientY;
+ if(!(x>w*.72&&sy<Math.max(120,innerHeight*.2)))return false;
+ if(R.dt){clearTimeout(R.dt);R.dt=0;R.dtz=Date.now();R.act=Date.now();try{c?.window.getSelection().removeAllRanges()}catch(x){}hideSm(1);A.bmtoggle();return true}
+ if(c?.window.getSelection().toString().trim()||R.sm||hlAt(e,c))return false;
+ R.dt=setTimeout(()=>{R.dt=0;if(R){R.act=Date.now();go(1)}},290);return true}
+
+/* ---------- 4b) Estimasi waktu selesai bab ---------- */
+function spdTick(cfi){if(!R||!R.ready)return;let loc;try{loc=R.o.locations.locationFromCfi(cfi)}catch(e){return}if(!(loc>=0))return;
+ const now=Date.now(),P=R.sp;
+ if(P&&loc!==P.l){const dl=loc-P.l,dt=(now-P.t)/1000;if(dl>0&&dl<=3&&dt>=4){const s=dt/dl;if(s>=12&&s<=240){const o=S.rs.spl;S.rs.spl=Math.round((o?o*.85+s*.15:s)*10)/10}}}
+ if(!P||loc!==P.l)R.sp={l:loc,t:now}}
+function etaTxt(rem){if(!(rem>0))return'Halaman terakhir di bab ini';const spl=Math.min(240,Math.max(12,S.rs.spl||55)),mm=Math.max(1,Math.round(rem*spl/60)),
+ t=mm>=60?`${Math.floor(mm/60)} jam${mm%60?' '+mm%60+' menit':''}`:`${mm} menit`;return`± ${t} lagi selesai bab ini`}
+
+/* ---------- Filter cepat Pustaka ---------- */
+const LF={all:['Semua',()=>true],read:['Sedang Dibaca',b=>!b.finishedAt&&b.progress>0],new:['Belum Dibaca',b=>!b.finishedAt&&!b.progress],done:['Selesai (100%)',b=>!!b.finishedAt]};
+const libPills=()=>`<div class="pills">${Object.entries(LF).map(([k,v])=>`<button class="chip ${(S.lib.f||'all')==k?'on':''}" data-a="lf" data-i="${k}">${v[0]}</button>`).join('')}</div>`;
+A.lf=k=>{if(!LF[k])return;S.lib.f=k;render(false)};
+
+/* ---------- Target baca harian ---------- */
+A.target=()=>sheet(`<h3 class="text-xl mb-1">Target baca harian</h3><p class="mut text-sm mb-4">Berapa menit kamu ingin membaca setiap hari?</p><div class="grid grid-cols-3 gap-2 mb-4">${[10,15,20,30,45,60].map(n=>`<button class="chip ${S.target==n?'on':''}" data-a="tgset" data-i="${n}" style="padding:14px 0;font-size:16px;font-weight:700;text-align:center">${n}<span style="font-weight:400;font-size:11px;opacity:.75"> mnt</span></button>`).join('')}</div><label class="lb">Atau atur sendiri (menit)</label><input id="tg" type="number" min="1" max="600" class="in" value="${S.target}"><button class="btn" data-a="savetg">Simpan</button>`);
+A.tgset=async n=>{S.target=Math.max(1,+n||20);await save();closeOv();toast(`Target ${S.target} menit per hari`,'target');render(false)};
+
+/* ---------- Modal tamat + rating & ulasan ---------- */
+const RVL=['','Kurang berkesan','Biasa saja','Bagus','Sangat bagus','Luar biasa!'];
+function rvSheet(id,cel){const b=bk(id);if(!b)return;S.tmp.rv={id,r:b.rating||0};
+ const cf=cel?`<div class="fnh"><div class="bd"><i data-lucide="party-popper"></i></div>${Array.from({length:18},(_,i)=>`<span class="cf" style="left:${(i*5.7+3)%96}%;background:${['#ffd84a','#6fdcab','#74c5f5','#f6a5c9','#b79cf2'][i%5]};animation-delay:${(i%6)*.12}s;animation-duration:${1.9+(i%4)*.25}s"></span>`).join('')}</div>`:'';
+ sheet(cf+(cel?`<h3 class="text-2xl text-center mb-1">Selamat, kamu menamatkan buku ini!</h3><p class="mut text-sm text-center mb-4 truncate">${esc(b.title)}</p>`:`<h3 class="text-xl mb-1">Rating &amp; Ulasan</h3><p class="mut text-sm mb-3 truncate">${esc(b.title)}</p>`)+
+ `<p class="lb text-center mb-1">Bagaimana bukunya?</p><div class="rvr" id="rvr">${[1,2,3,4,5].map(n=>`<button class="rvs ${n<=S.tmp.rv.r?'on':''}" data-a="rvstar" data-i="${n}" aria-label="${n} bintang"><i data-lucide="star"></i></button>`).join('')}</div><p class="rvl" id="rvl">${RVL[S.tmp.rv.r]}</p>`+
+ `<textarea id="rvt" class="in" rows="3" maxlength="500" placeholder="Tulis kesan singkatmu tentang buku ini (opsional)…">${esc(b.review||'')}</textarea><div class="flex gap-2"><button class="btn btn2" data-a="x">${cel?'Nanti saja':'Batal'}</button><button class="btn" data-a="rvsave">Simpan</button></div>`,1)}
+function finModal(b){if(!b||!bk(b.id))return;b.upd=Date.now();save();navigator.vibrate?.([20,40,20]);rvSheet(b.id,1)}
+A.rvstar=n=>{const r=S.tmp.rv;if(!r)return;r.r=r.r==+n?0:+n;document.querySelectorAll('#rvr .rvs').forEach((e,i)=>e.classList.toggle('on',i<r.r));const l=$('#rvl');if(l)l.textContent=RVL[r.r]};
+A.rvsave=async()=>{const m=S.tmp.rv,b=m&&bk(m.id);if(!b)return closeOv();const t=($('#rvt')?.value||'').trim().slice(0,500);
+ if(!m.r&&!t&&!b.rating&&!b.review)return closeOv();
+ b.rating=m.r;b.review=t;b.upd=Date.now();b.sy=0;await save();closeOv();toast('Ulasan disimpan','star');if(!R)render(false)};
+A.rvopen=id=>rvSheet(id,0);
+
+/* ---------- Statistik ringkas ---------- */
+function statsCard(){const B=S.books,fin=B.filter(b=>b.finishedAt).length,hl=B.reduce((n,b)=>n+live(b.hls).length,0),spl=S.rs.spl,wpm=spl?Math.round(12000/spl):0;
+ return `<div class="card mt-3"><p class="lb mb-3">Ringkasan statistik</p><div class="grid grid-cols-3 text-center gap-2">${[['book-check',fin,'Buku tamat'],['highlighter',hl,'Kutipan / highlight'],['gauge',wpm?'~'+wpm:'–','Kata per menit']].map(([i,v,l])=>`<div><i data-lucide="${i}" style="color:var(--ac);margin:0 auto 4px"></i><p class="serif text-2xl">${v}</p><p class="lb">${l}</p></div>`).join('')}</div>${wpm?'':'<p class="mut text-xs mt-3 text-center">Kecepatan baca dihitung otomatis setelah kamu membaca beberapa halaman.</p>'}</div>`}
+
+/* ---------- Backup & Restore JSON ---------- */
+const backupCard=()=>`<div class="card mt-6"><div class="flex items-center gap-2 mb-1"><i data-lucide="archive"></i><b class="text-sm">Cadangan Data</b></div><p class="mut text-xs mb-3">Simpan metadata buku, highlight, catatan, bookmark, koleksi, dan riwayat kalender ke satu file. File EPUB dan API key tidak ikut disimpan.</p><div class="flex gap-2"><button class="btn btn2" data-a="bkdo" style="flex-direction:column;gap:4px;border-radius:20px;padding:14px 8px;font-size:12.5px"><i data-lucide="download"></i>Backup Data (.json)</button><button class="btn btn2" data-a="bkrs" style="flex-direction:column;gap:4px;border-radius:20px;padding:14px 8px;font-size:12.5px"><i data-lucide="upload"></i>Restore Data (.json)</button></div></div>`;
+function bkData(){const{key,...tr}=S.tr||{};return{app:'pustaka',v:3,at:Date.now(),books:S.books.map(b=>{const{sy,...r}=b;return r}),shelves:S.shelves,sess:S.sess,target:S.target,rs:S.rs,fm:S.fm,tts:S.tts,ap:S.ap,tr}}
+A.bkdo=()=>{try{dl(new Blob([JSON.stringify(bkData())],{type:'application/json'}),`pustaka-backup-${today()}.json`);toast('Backup diunduh','download')}catch(e){toast('Gagal membuat backup','alert-circle')}};
+A.bkrs=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=async()=>{const f=i.files?.[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){return toast('File bukan JSON yang valid','alert-circle')}
+  if(!d||d.app!='pustaka'||!Array.isArray(d.books))return toast('Ini bukan file backup Pustaka','alert-circle');
+  const hl=d.books.reduce((n,b)=>n+live(b?.hls).length,0),dt=d.at?new Date(d.at).toLocaleDateString('id',{day:'numeric',month:'long',year:'numeric'}):'-';
+  ask('Pulihkan data?',`Backup ${dt}: ${d.books.length} buku, ${hl} highlight. Data digabung dengan yang ada di perangkat ini (versi catatan terbaru menang) dan pengaturan diganti dengan isi backup. File EPUB tidak ikut dipulihkan.`,'Pulihkan',()=>bkApply(d))};
+ i.click()};
+async function bkApply(d){try{const ids=new Set();
+ d.books.forEach(r0=>{if(!r0||!r0.id)return;const r=migB({...r0});ids.add(r.id);const i=S.books.findIndex(x=>x.id==r.id);
+  if(i<0){r.sy=0;S.books.push(r);return}
+  const l=S.books[i],nb=(r.upd||0)>(l.upd||0)?{...l,...r}:{...r,...l};nb.hls=mrg(l.hls,r.hls);nb.bm=mrg(l.bm,r.bm);nb.sy=0;S.books[i]=nb});
+ Object.entries(d.sess||{}).forEach(([k,s])=>mergeSess(k,s));ids.forEach(i=>{if(S.dead)delete S.dead[i]});(d.shelves||[]).forEach(x=>{if(x&&S.deadSh)delete S.deadSh[x.id]});
+ (d.shelves||[]).forEach(s=>{if(!s||!s.id)return;const l=S.shelves.find(x=>x.id==s.id);if(l)l.ids=[...new Set([...(l.ids||[]),...(s.ids||[])])];else S.shelves.push({...s,ids:s.ids||[]})});
+ if(d.target)S.target=Math.max(1,+d.target||20);
+ if(d.rs)S.rs={...S.rs,...d.rs};if(d.fm!=null)S.fm=(+d.fm||0)%5;if(d.tts)S.tts={...S.tts,...d.tts};if(d.ap)S.ap={...S.ap,...d.ap};
+ if(d.tr)S.tr={...S.tr,lang:d.tr.lang||S.tr.lang,model:d.tr.model||S.tr.model};
+ S.del=(S.del||[]).filter(i=>!ids.has(i));AP.k=null;applyTheme();await save();render(false);toast(`Data dipulihkan (${ids.size} buku)`,'archive-restore')}
+ catch(e){console.error(e);toast('Gagal memulihkan data','alert-circle')}}
+
+/* =====================================================================
+   FITUR 1 — BACAKAN LISAN (Text-to-Speech)
+   ===================================================================== */
+const TT={on:0,pl:0,ps:[],items:[],k:0,g:0,tk:0,turning:0,empty:0,err:0,cfi:''},sleep=ms=>new Promise(r=>setTimeout(r,ms)),
+RATES=[[.8,'0.8x'],[1,'1.0x'],[1.25,'1.25x'],[1.5,'1.5x']],
+nlang=l=>String(l||'').replace('_','-').toLowerCase(),
+ttsBookLang=()=>(String(R?.o?.packaging?.metadata?.language||'').toLowerCase().startsWith('en')?'en-US':'id-ID'),
+ttsSel=()=>S.tts.voice||'lang:'+ttsBookLang(),
+ttsVoices=()=>{try{return speechSynthesis.getVoices()||[]}catch(e){return[]}};
+function ttsVoice(){const s=ttsSel(),vs=ttsVoices();if(s.startsWith('lang:')){const p=nlang(s.slice(5)).slice(0,2),m=vs.filter(v=>nlang(v.lang).startsWith(p));return m.find(v=>v.localService)||m[0]||null}return vs.find(v=>v.voiceURI==s)||null}
+const ttsLang=()=>{const s=ttsSel();return s.startsWith('lang:')?s.slice(5):(ttsVoice()?.lang||'id-ID')};
+function ttsOpts(){const vs=ttsVoices(),g=p=>vs.filter(v=>nlang(v.lang).startsWith(p)),o=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+ return `<optgroup label="Bahasa Indonesia">${o('lang:id-ID','Indonesia · otomatis')}${g('id').map(v=>o(v.voiceURI,v.name)).join('')}</optgroup><optgroup label="English">${o('lang:en-US','English · otomatis')}${g('en').map(v=>o(v.voiceURI,v.name)).join('')}</optgroup>`}
+function ttsFillVoices(){const s=$('#ttsv');if(!s)return;s.innerHTML=ttsOpts();s.value=ttsSel();if(s.value!=ttsSel()){S.tts.voice='';s.value=ttsSel()}}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{if(TT.on)ttsFillVoices()})}catch(e){}
+function ttsBuild(){$('#rtts').innerHTML=`<div class="ttsr"><button class="ic" data-a="ttsp" aria-label="Paragraf sebelumnya"><i data-lucide="skip-back"></i></button><button class="ttsb" id="ttspp" data-a="ttspp" aria-label="Play/Pause"></button><button class="ic" data-a="ttss" aria-label="Stop"><i data-lucide="square"></i></button><button class="ic" data-a="ttsn" aria-label="Paragraf berikutnya"><i data-lucide="skip-forward"></i></button><select id="ttsv" class="ttssel" aria-label="Pilihan suara"></select></div><div class="ttsr"><span class="ttsi" id="ttsi" title="Paragraf">¶ –</span>${RATES.map(([r,l])=>`<button class="tc" data-a="ttsr" data-i="${r}">${l}</button>`).join('')}</div>`;ttsFillVoices();ttsUI()}
+function ttsUI(){const pp=$('#ttspp');if(!pp)return;pp.innerHTML=`<i data-lucide="${TT.on&&TT.pl?'pause':'play'}"></i>`;const n=TT.ps.length,p=TT.items[TT.k]?.p;$('#ttsi').textContent=n?`¶ ${(p??n-1)+1}/${n}`:'¶ –';
+ document.querySelectorAll('#rtts .tc').forEach(b=>b.classList.toggle('on',+b.dataset.i===S.tts.rate));icons()}
+function ttsPage(){const c=R.rend.getContents()[0];if(!c)return[];const doc=c.document,fr=c.window.frameElement;if(!fr)return[];
+ const f=fr.getBoundingClientRect(),v=$('#rv').getBoundingClientRect(),inV=q=>{const x=f.left+q.left+q.width/2;return x>v.left&&x<v.right},
+ w=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),bl=new Map();let n;
+ while(n=w.nextNode()){const t=n.nodeValue,pe=n.parentElement;if(!t||!t.trim()||!pe||/^(SCRIPT|STYLE|RT|RP|NOSCRIPT)$/i.test(pe.tagName))continue;
+  const rg=doc.createRange();rg.selectNodeContents(n);const rc=[...rg.getClientRects()].filter(q=>q.width>0&&q.height>0);if(!rc.length)continue;
+  const ins=rc.filter(inV).length;if(!ins)continue;let txt=t;
+  if(ins<rc.length){txt='';const re=/\S+\s*/g;let m;while(m=re.exec(t)){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].trim().length);const q=rg.getClientRects()[0];if(q&&inV(q))txt+=m[0]}}
+  const b=pe.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,td,dd,dt,figcaption,pre,div')||doc.body;bl.set(b,(bl.get(b)||'')+txt)}
+ return[...bl.values()].map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>/[\p{L}\p{N}]/u.test(s))}
+const ttsSplit=p=>{const s=p.match(/[^.!?…。]+(?:[.!?…。]+["”’')\]]*|$)\s*/g)||[p],o=[];let c='';
+ for(const x of s){if(c&&(c+x).length>220){o.push(c.trim());c=''}c+=x;while(c.length>320){let i=c.lastIndexOf(' ',300);if(i<100)i=300;o.push(c.slice(0,i).trim());c=c.slice(i)}}
+ if(c.trim())o.push(c.trim());return o};
+function ttsLoad(){let ps=[];try{ps=ttsPage()}catch(e){}TT.ps=ps;TT.items=[];ps.forEach((p,i)=>ttsSplit(p).forEach(t=>TT.items.push({p:i,t})));TT.k=0;TT.cfi=R.b.cfi;return TT.items.length}
+function ttsSay(){if(!TT.on||!TT.pl||!R)return;const it=TT.items[TT.k];if(!it)return ttsNext();R.act=Date.now();const g=++TT.g;ttsUI();
+ const run=()=>{if(g!==TT.g)return;const u=new SpeechSynthesisUtterance(it.t),v=ttsVoice();u.lang=v?v.lang:ttsLang();if(v)u.voice=v;u.rate=S.tts.rate;
+  u.onend=()=>{if(g!==TT.g)return;TT.err=0;TT.k++;ttsSay()};
+  u.onerror=e=>{if(g!==TT.g)return;if(e.error=='not-allowed'){TT.pl=0;ttsUI();return toast('Ketuk Play untuk memulai suara','volume-x')}
+   if(++TT.err>3){ttsStop(1);return toast('Suara tidak dapat diputar di perangkat ini','volume-x')}TT.k++;ttsSay()};
+  speechSynthesis.speak(u)};
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(run,80)}else run()}
+async function ttsNext(){if(!TT.on||!R||TT.turning)return;const tk=++TT.tk,R0=R,b=R.b,c0=b.cfi;TT.turning=1;TT.g++;try{speechSynthesis.cancel()}catch(e){}ttsUI();
+ const w=new Promise(r=>{const h=()=>{try{R0.rend.off('relocated',h)}catch(e){}r()};R0.rend.on('relocated',h);setTimeout(h,2200)});
+ R0.busy=0;go(1);await w;await sleep(550);
+ if(tk!==TT.tk||!TT.on||R!==R0)return;TT.turning=0;
+ if(b.cfi===c0){ttsStop(1);return toast('Akhir buku — pembacaan selesai','book-check')}
+ if(!ttsLoad()){if(++TT.empty>5){ttsStop(1);return toast('Tidak ada teks untuk dibacakan','info')}return ttsNext()}
+ TT.empty=0;ttsUI();if(TT.pl)ttsSay()}
+function ttsRestart(){if(!TT.on||!R)return;TT.tk++;TT.turning=0;TT.g++;try{speechSynthesis.cancel()}catch(e){}if(!ttsLoad())return ttsNext();ttsUI();if(TT.pl)ttsSay()}
+function ttsOpen(){if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance=='undefined')return toast('Perangkat ini belum mendukung suara bawaan','volume-x');
+ Object.assign(TT,{on:1,pl:1,turning:0,empty:0,err:0,ps:[],items:[],k:0});$('#rd').classList.add('tts','off');ttsBuild();
+ TT.rl=()=>{if(!TT.on||TT.turning||!R||R.b.cfi===TT.cfi)return;clearTimeout(TT.rt);TT.rt=setTimeout(ttsRestart,450)};R.rend.on('relocated',TT.rl);
+ ttsRestart();toast('Membacakan halaman ini','volume-2')}
+function ttsStop(q){const was=TT.on;TT.on=0;TT.pl=0;TT.g++;TT.tk++;TT.turning=0;clearTimeout(TT.rt);try{speechSynthesis.cancel()}catch(e){}try{R?.rend.off('relocated',TT.rl)}catch(e){}$('#rd').classList.remove('tts');if(was&&!q)toast('Pembacaan dihentikan','volume-x')}
+A.tts=()=>{closeRm();TT.on?ttsStop():ttsOpen()};
+A.ttss=()=>ttsStop();
+A.ttspp=()=>{if(!TT.on)return;if(TT.pl){TT.pl=0;TT.g++;try{speechSynthesis.cancel()}catch(e){}ttsUI()}else{TT.pl=1;TT.items.length?ttsSay():ttsRestart()}};
+A.ttsn=()=>{if(!TT.on||TT.turning)return;const p=(TT.items[TT.k]?.p??-1)+1,k=TT.items.findIndex(x=>x.p==p);TT.pl=1;if(k<0)return ttsNext();TT.k=k;ttsSay()};
+A.ttsp=()=>{if(!TT.on||TT.turning)return;const cur=TT.items[TT.k];if(!cur)return;const first=TT.items.findIndex(x=>x.p==cur.p);TT.pl=1;
+ TT.k=TT.k>first?first:cur.p>0?TT.items.findIndex(x=>x.p==cur.p-1):0;ttsSay()};
+A.ttsr=v=>{S.tts.rate=+v;persist();ttsUI();if(TT.on&&TT.pl)ttsSay()};
+
+/* =====================================================================
+   FITUR 2 — TRANSLATE INSTAN KONTEKSTUAL
+   ===================================================================== */
+const TL={id:'Indonesia',en:'Inggris',ms:'Melayu',jv:'Jawa',su:'Sunda',ar:'Arab','zh-CN':'Mandarin',ja:'Jepang',ko:'Korea',es:'Spanyol',fr:'Prancis',de:'Jerman',it:'Italia',pt:'Portugis',nl:'Belanda',ru:'Rusia',tr:'Turki',hi:'Hindi'},
+TR={id:0,q:'',ctx:'',last:'',cache:new Map()},
+trOpts=sel=>Object.entries(TL).map(([k,v])=>`<option value="${k}" ${k==sel?'selected':''}>${v}</option>`).join(''),
+trChunks=(t,n)=>{const s=t.match(/[^.!?…。]+(?:[.!?…。]+["”’')\]]*|$)\s*/g)||[t],o=[];let c='';for(const x of s){if(c&&(c+x).length>n){o.push(c.trim());c=''}c+=x;while(c.length>n){let i=c.lastIndexOf(' ',n);if(i<n/3)i=n;o.push(c.slice(0,i).trim());c=c.slice(i)}}if(c.trim())o.push(c.trim());return o};
+async function trFree(text,tl){
+ try{let out='';for(const p of trChunks(text,1200)){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(p));if(!r.ok)throw 0;const j=await r.json();out+=j[0].map(x=>x[0]).join('')+' '}if(!out.trim())throw 0;return{t:out.trim(),s:'Google Translate · gratis'}}
+ catch(e){let out='';for(const p of trChunks(text,450)){const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(p)+'&langpair=Autodetect|'+encodeURIComponent(tl));const j=await r.json();if(+j.responseStatus!=200)throw new Error(j.responseDetails||'gagal');out+=j.responseData.translatedText+' '}return{t:out.trim(),s:'MyMemory · gratis'}}}
+async function trGem(text,tl,ctx){const{key,model}=S.tr,lang=TL[tl]||tl,
+ prompt=`Kamu adalah penerjemah sastra profesional. Terjemahkan TEKS ke bahasa ${lang}. Pertahankan nada, gaya, ritme, dan nuansa sastra penulis; pilih padanan yang natural dan idiomatis, bukan terjemahan harfiah.${ctx?' Gunakan KONTEKS hanya untuk memahami makna, jangan diterjemahkan.':''} Jika TEKS sudah berbahasa ${lang}, kembalikan apa adanya. Balas HANYA dengan hasil terjemahan, tanpa penjelasan, catatan, atau tanda kutip tambahan.
+
+${ctx?'KONTEKS:\n'+ctx+'\n\n':''}TEKS:
+${text}`,
+ r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model||'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.3}})}),
+ j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+ const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('Respons kosong');return t}
+function trCtx(){try{const c=R.sc;let r=null;if(R.sel&&c){const s=c.window.getSelection();if(s.rangeCount)r=s.getRangeAt(0)}else if(R.hid&&c)r=c.range(hlOf(R.hid).cfi);
+ const n=r?.commonAncestorContainer,e=n?.nodeType==1?n:n?.parentElement,b=e?.closest('p,li,blockquote,div');return(b?.textContent||'').replace(/\s+/g,' ').trim().slice(0,700)}catch(x){return''}}
+function trBuild(pos){const c=$('#trc');c.className='on '+pos;
+ c.innerHTML=`<div class="flex items-center gap-1"><i data-lucide="languages" style="flex:none;margin:0 4px"></i><select id="trlang" class="trsel" aria-label="Bahasa tujuan">${trOpts(S.tr.lang)}</select><span id="trsrc" class="flex-1 truncate text-xs" style="opacity:.55;padding-left:6px"></span><button class="ic" data-a="trcp" aria-label="Salin terjemahan"><i data-lucide="copy"></i></button><button class="ic" data-a="trx" aria-label="Tutup"><i data-lucide="x"></i></button></div><p id="trq" class="trq"></p><div id="trout"></div>`;
+ $('#trq').textContent=TR.q;icons()}
+async function trRun(){const id=++TR.id,tl=S.tr.lang,{key,model}=S.tr,out=$('#trout'),src=$('#trsrc');if(!out)return;TR.last='';
+ out.innerHTML='<div class="sk" style="height:16px;margin:10px 0 8px"></div><div class="sk" style="height:16px;width:70%"></div>';src.textContent=key?'Gemini…':'Menerjemahkan…';
+ const ck=[key?model:'free',tl,TR.q].join('|');let r=TR.cache.get(ck);
+ if(!r){if(!navigator.onLine){out.textContent='Perlu koneksi internet untuk menerjemahkan.';src.textContent='Offline';return}
+  try{if(key){try{r={t:await trGem(TR.q,tl,TR.ctx),s:'Gemini · '+(model||'gemini-2.5-flash')}}catch(e){if(id==TR.id)toast('Gemini gagal: '+String(e.message).slice(0,70)+' — pakai terjemahan gratis','alert-circle');r=await trFree(TR.q,tl)}}else r=await trFree(TR.q,tl);TR.cache.set(ck,r)}
+  catch(e){if(id!==TR.id)return;out.textContent='Gagal menerjemahkan. Periksa koneksi lalu coba lagi.';src.textContent='Error';return}}
+ if(id!==TR.id||!$('#trout'))return;TR.last=r.t;out.textContent=r.t;$('#trsrc').textContent=r.s}
+const trHide=()=>{TR.id++;const c=$('#trc');if(c)c.className=''};
+A.trn=()=>{if(!R||!(R.sel||R.hid))return;const q=((R.hid?hlOf(R.hid)?.q:R.sel.q)||'').replace(/\s+/g,' ').trim().slice(0,3000);if(!q)return;
+ const ctx=trCtx(),pos=$('#smn').getBoundingClientRect().top>innerHeight*.5?'top':'bot';hideSm(1);TR.q=q;TR.ctx=ctx.length>q.length+20?ctx:'';trBuild(pos);trRun()};
+A.trx=trHide;A.trcp=()=>{if(TR.last)copyTxt(TR.last)};
+const trCard=()=>`<div class="card mt-3"><div class="flex items-center gap-2 mb-1"><i data-lucide="languages"></i><b class="text-sm">Terjemahan</b></div><p class="mut text-xs mb-3">Secara bawaan memakai layanan terjemahan gratis. Isi API Key Gemini untuk hasil yang lebih bernuansa sastra.</p><label class="lb">Bahasa tujuan</label><select id="trl" class="in">${trOpts(S.tr.lang)}</select><label class="lb">Gemini API Key (opsional)</label><div class="flex items-center gap-2"><input id="trk" type="password" class="in" placeholder="AIza…" value="${esc(S.tr.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ic" data-a="trkey" aria-label="Tampilkan key" style="margin-bottom:8px"><i data-lucide="eye"></i></button></div><label class="lb">Model Gemini</label><input id="trm" class="in" value="${esc(S.tr.model)}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="mut text-xs mb-3">Key hanya disimpan di perangkat ini dan tidak ikut sinkron ke cloud.</p><button class="btn btn2" data-a="trtest"><i data-lucide="plug-zap"></i>Uji koneksi Gemini</button></div>`;
+A.trkey=()=>{const i=$('#trk');if(i)i.type=i.type=='password'?'text':'password'};
+A.trtest=async()=>{if(!S.tr.key)return toast('Isi API Key terlebih dulu','key-round');if(!navigator.onLine)return toast('Sedang offline','wifi-off');toast('Menguji koneksi…','loader');
+ try{const t=await trGem('The night was long, and the road longer.','id','');toast('Berhasil: '+t.slice(0,60),'check')}catch(e){toast('Gagal: '+String(e.message).slice(0,70),'alert-circle')}};
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='ttsv'){S.tts.voice=t.value;persist();if(TT.on&&TT.pl)ttsSay()}
+ else if(t.id=='trlang'){S.tr.lang=t.value;persist();trRun()}
+ else if(t.id=='trl'){S.tr.lang=t.value;persist()}
+ else if(t.id=='trk'){S.tr.key=t.value.trim();persist();toast(S.tr.key?'API Key disimpan di perangkat':'API Key dihapus','key-round')}
+ else if(t.id=='trm'){S.tr.model=t.value.trim()||'gemini-2.5-flash';t.value=S.tr.model;persist()}});
+
+let gerrN=0;const gerr=m=>{const s=String(m||'');if(!s||/ResizeObserver|Script error|AbortError|cancelled|canceled|The play\(\) request|NotAllowedError|epub|locations|SecurityError|Blocked a frame/i.test(s))return;console.warn('[App]',s);if(gerrN++<2)toast('Error: '+s.slice(0,70),'alert-circle')};addEventListener('error',e=>{if(e.target&&e.target!==window)return;gerr(e.message)});addEventListener('unhandledrejection',e=>gerr(e.reason?.message||e.reason));
+
+/* =====================================================================
+   BATCH 1 — TAMPILAN & TEMA
+   ===================================================================== */
+const THEMES={matcha:{n:'Matcha & Rose',b:'#F4F6F0',s:'#FFFFFF',a:'#4A6B3E',c:'#E88DAE',t:'#1F291E'},peony:{n:'Peony & Olive',b:'#F9F2F4',s:'#FFFFFF',a:'#422128',c:'#8FA342',t:'#2D171C'},vanilla:{n:'Vanilla & Blackberry',b:'#F6F2E9',s:'#FDFBF7',a:'#3B2846',c:'#8E6CA8',t:'#24192B'},porcelain:{n:'Porcelain & Breeze',b:'#F2F6F9',s:'#FFFFFF',a:'#3D1234',c:'#9EC2E6',t:'#1C0B18'},nectar:{n:'Nectar & Bistre',b:'#FAF6EB',s:'#FFFDF7',a:'#36200E',c:'#F2A324',t:'#241509'},
+ indigo:{n:'Space Indigo',b:'#151926',s:'#1E2436',a:'#D6F599',c:'#9EE070',t:'#F1F5F9'},blackberry:{n:'Blackberry Glaze',b:'#0F1413',s:'#18201E',a:'#E6B8E0',c:'#C98BC2',t:'#F1F5F9'},plum:{n:'Plum & Ice Sky',b:'#1C1218',s:'#291B23',a:'#A8E0DC',c:'#E082A6',t:'#F8FAFC'},attica:{n:'Attica Night',b:'#121216',s:'#1C1C22',a:'#9CC4A8',c:'#B8D8C0',t:'#F1F5F9'},moss:{n:'Gothic Moss',b:'#161214',s:'#211B1E',a:'#729CA6',c:'#92BCC7',t:'#F1F5F9'}},
+DAYS=['matcha','peony','vanilla','porcelain','nectar'],NIGHTS=['indigo','blackberry','plum','attica','moss'],
+FONTS={editorial:{n:'Editorial',h:"'Playfair Display',Georgia,serif",b:"'Lora',Georgia,serif"},indie:{n:'Modern Indie',h:"'Plus Jakarta Sans',system-ui,sans-serif",b:"'Plus Jakarta Sans',system-ui,sans-serif"},story:{n:'Storybook',h:"'Libre Baskerville',Georgia,serif",b:"'Merriweather',Georgia,serif"},whim:{n:'Whimsical',h:"'Cinzel',Georgia,serif",b:"'Cormorant Garamond',Georgia,serif"}},
+AP={k:null,dark:false},isNight=()=>{const h=new Date().getHours();return h>=18||h<6},apEff=()=>S.ap.auto?(isNight()?S.ap.night:S.ap.day):S.ap.th,
+mx=(a,b,p)=>`color-mix(in srgb,${a} ${p}%,${b})`;
+TH[3]=TH[0];
+function applyTheme(){const id=apEff(),t=THEMES[id],f=FONTS[S.ap.font],k=id+'|'+S.ap.font;if(k===AP.k)return;AP.k=k;const r=document.documentElement.style;
+ ['--bg','--card','--ink','--ac','--acs','--ln','--mut','--sec','--fh','--fb'].forEach(v=>r.removeProperty(v));
+ if(t){const v={'--bg':t.b,'--card':t.s,'--ink':t.t,'--ac':t.a,'--sec':t.c,'--acs':mx(t.a,t.s,20),'--ln':mx(t.t,t.b,12),'--mut':mx(t.t,t.b,58)};for(const x in v)r.setProperty(x,v[x])}
+ if(f){r.setProperty('--fh',f.h);r.setProperty('--fb',f.b)}
+ AP.dark=!!t&&NIGHTS.includes(id);r.colorScheme=t?(AP.dark?'dark':'light'):'';$('#tc')?.setAttribute('content',t?t.b:'#f3f5f1');
+ TH[3]=t?[t.t,t.b]:TH[0];if(R&&S.rs.th==3){try{applyRs()}catch(e){}}}
+setInterval(applyTheme,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyTheme()});
+const apBtn=()=>{const t=THEMES[apEff()];return `<button class="apb" data-a="apopen"><span class="apbi"><i data-lucide="palette"></i></span><span class="flex-1" style="text-align:left"><b class="serif" style="font-size:17px;display:block">Tampilan &amp; Tema</b><small style="opacity:.8">${t?esc(t.n):'Bawaan sistem'}${S.ap.auto?' · otomatis malam':''}</small></span><i data-lucide="chevron-right"></i></button>`};
+function apRender(){const g=$('#apg'),y=g.scrollTop,A_=S.ap,
+ tc=id=>{const t=THEMES[id],on=A_.th==id;return `<button class="apc" data-a="apt" data-i="${id}" style="background:${t.b};color:${t.t};border-color:${on?t.a:'transparent'}"><span class="apk" style="background:${t.a};color:${t.b};opacity:${on?1:0}"><i data-lucide="check"></i></span><span class="apm" style="background:${t.s}"><i class="cap" style="background:${t.a}"></i><i class="cap" style="background:${t.c}"></i></span><b style="font-size:13px;line-height:1.25">${t.n}</b></button>`},
+ fc=id=>{const f=FONTS[id];return `<button class="fc ${A_.font==id?'on':''}" data-a="apf" data-i="${id}"><div style="font:600 34px/1.1 ${f.h}">Aa</div><div style="font:500 12px/1.3 ${f.b};margin:6px 0 8px;opacity:.75">The secret life of books</div><b style="font-size:12px;color:var(--ac)">${f.n}</b></button>`};
+ g.innerHTML=`<div class="flex items-center gap-1 mb-2"><button class="ic" data-a="apclose" aria-label="Kembali"><i data-lucide="arrow-left"></i></button><h1 class="text-3xl flex-1">Tampilan &amp; Tema</h1></div>
+ <p class="apl">DAYLIGHT</p><div class="apg2">${DAYS.map(tc).join('')}</div>
+ <p class="apl">NIGHTFALL</p><div class="apg2">${NIGHTS.map(tc).join('')}</div>
+ <div class="card flex items-center gap-3 mt-5"><div class="flex-1"><b class="text-sm">Otomatis Nightfall saat malam</b><p class="mut text-xs">18.00 – 06.00 memakai tema Nightfall pilihanmu</p></div><button class="tgl ${A_.auto?'on':''}" data-a="apauto" aria-label="Otomatis Nightfall"><i></i></button></div>
+ <p class="apl">FONT STYLE APLIKASI</p><div class="apg2">${Object.keys(FONTS).map(fc).join('')}</div>
+ <button class="btn btn2 mt-6" data-a="apreset"><i data-lucide="rotate-ccw"></i>Kembalikan ke bawaan</button>`;icons();g.scrollTop=y}
+const apSave=()=>{AP.k=null;applyTheme();save();apRender()};
+A.apopen=()=>{$('#apg').classList.add('on');apRender()};
+A.apclose=()=>{$('#apg').classList.remove('on');if(S.tab=='me')render(false)};
+A.apt=id=>{S.ap.th=id;NIGHTS.includes(id)?S.ap.night=id:S.ap.day=id;S.rs.th=3;apSave()};
+A.apauto=()=>{S.ap.auto=!S.ap.auto;if(S.ap.auto)S.rs.th=3;apSave()};
+A.apf=id=>{S.ap.font=S.ap.font==id?'':id;apSave()};
+A.apreset=()=>{S.ap.th='';S.ap.auto=false;S.ap.font='';if(S.rs.th==3)S.rs.th=0;apSave()};
+
+/* ---------- Firebase sync ---------- */
+function fbInit(){if(!firebaseConfig.apiKey){S.sync='nocfg';return}
+ try{firebase.initializeApp(firebaseConfig);fb.auth=firebase.auth();fb.fs=firebase.firestore();fb.st=firebase.storage();S.sync='off';
+  fb.auth.onAuthStateChanged(async u=>{S.user=u;S.sync=u?'idle':'off';if(u&&navigator.onLine){try{await pull();await push(true)}catch(e){S.sync='err'}}ui()})}catch(e){S.sync='err'}}
+const clean=o=>JSON.parse(JSON.stringify(o));
+/* FIX 3: Isolasi error upload Firebase Storage (storage/unknown) agar progres & catatan Firestore tetap tersinkron */
+async function push(q){if(!S.user)return toast('Masuk dulu untuk sinkronisasi','log-in');if(!navigator.onLine)return toast('Sedang offline','wifi-off');
+ S.sync='busy';ui();let stWarn=0;try{const p=S.user.uid,u=fb.fs.collection('users').doc(p),col=u.collection('books');
+  for(const b of S.books){if(!b.up){const f=await files.getItem(b.id);if(f){try{await fb.st.ref(`users/${p}/books/${b.id}.epub`).put(new Blob([f],{type:'application/epub+zip'}));b.up=true}catch(se){stWarn=1;console.warn('Storage upload dilewati:',se.code||se.message)}}}
+   if(!b.sy||(b.upd||0)>b.sy){const u0=b.upd||1,ref=col.doc(b.id);
+    await fb.fs.runTransaction(async tx=>{const s=await tx.get(ref);if(s.exists){const r=migB(s.data()),h=mrg(b.hls,r.hls),m=mrg(b.bm,r.bm);if((r.upd||0)>(b.upd||0)){const{sy,...rr}=r;Object.assign(b,rr)}b.hls=h;b.bm=m}tx.set(ref,pay(b))});b.sy=u0}}
+  for(const id of S.del){await col.doc(id).delete();fb.st.ref(`users/${p}/books/${id}.epub`).delete().catch(()=>{})}S.del=[];
+  await u.set(clean({shelves:S.shelves,dead:S.dead||{},deadSh:S.deadSh||{},sess:S.sess,target:S.target,ap:S.ap,upd:Date.now()}),{merge:true});S.last=Date.now();S.sync='idle';await persist();if(!q)toast(stWarn?'Progres tersinkron (file EPUB tetap lokal)':'Sinkronisasi selesai','cloud-check')}
+ catch(e){S.sync='err';console.error(e);if(!q)toast('Sinkron gagal: '+(e.code||e.message),'cloud-off')}ui()}
+async function pull(){const u=fb.fs.collection('users').doc(S.user.uid),[bs,st]=await Promise.all([u.collection('books').get(),u.get()]);
+ if(st.exists){const r=st.data();S.dead={...(r.dead||{}),...(S.dead||{})};S.deadSh={...(r.deadSh||{}),...(S.deadSh||{})};dropDead()}
+ bs.forEach(d=>{const r=migB(d.data()),l=bk(r.id);if(S.del.includes(r.id)||(S.dead||{})[r.id])return;
+  if(!l){r.sy=r.upd||1;S.books.push(r);return}
+  const h=mrg(l.hls,r.hls),m=mrg(l.bm,r.bm),pend=ahead(h,r.hls)||ahead(m,r.bm);
+  if((r.upd||0)>(l.upd||0)){const{sy,...rr}=r;Object.assign(l,rr);l.sy=l.upd}
+  l.hls=h;l.bm=m;if(pend)l.sy=0});
+ if(st.exists){const r=st.data();Object.entries(r.sess||{}).forEach(([k,v])=>mergeSess(k,v));
+  (r.shelves||[]).forEach(rs0=>{if(!rs0||!rs0.id||S.deadSh[rs0.id])return;const l=S.shelves.find(x=>x.id==rs0.id);
+   if(!l){S.shelves.push({...rs0,ids:rs0.ids||[],sh:shHash(rs0)});return}
+   if((rs0.u||0)>(l.u||0)){l.name=rs0.name;l.ids=rs0.ids||[];l.u=rs0.u;l.sh=shHash(l)}
+   else if((rs0.u||0)==(l.u||0)){const un=[...new Set([...(l.ids||[]),...(rs0.ids||[])])];if(un.length!=(l.ids||[]).length){l.ids=un;l.sh=shHash(l)}}});
+  if((r.upd||0)>S.supd){S.target=r.target||S.target;if(r.ap){S.ap={...S.ap,...r.ap};applyTheme()}}}
+ S.shelves.forEach(x=>x.ids=(x.ids||[]).filter(i=>!(S.dead||{})[i]));await persist()}
+A.sync=async()=>{try{if(S.user&&navigator.onLine)await pull()}catch(e){}push()};
+A.login=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await fb.auth.signInWithPopup(p)}catch(e){if(/popup|operation-not/.test(e.code||''))fb.auth.signInWithRedirect(p);else toast('Gagal masuk','alert-circle')}};
+A.logout=async()=>{await fb.auth.signOut();toast('Berhasil keluar','log-out')};
+addEventListener('online',()=>S.user&&push(true));
+
+/* ---------- PWA ---------- */
+(()=>{if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{})})();
+
+/* ---------- Init ---------- */
+render();
+(async()=>{const d=await db.getItem('st');if(d){Object.assign(S,d);S.books.forEach(migB)}else S.shelves=['Favorit','Fiksi','Non-Fiksi','TBR'].map(n=>({id:uid(),name:n,ids:[]}));S.dead=S.dead||{};S.deadSh=S.deadSh||{};S.rs={font:'orig',fs:100,lh:1.6,mg:5,al:'left',th:0,fl:'paginated',...S.rs};S.shelves.forEach(x=>{if(!x.sh){x.sh=shHash(x);x.u=x.u||0}});S.tr={lang:'id',key:'',model:'gemini-2.5-flash',...S.tr};S.tts={rate:1,voice:'',...S.tts};S.ap={th:'',day:'matcha',night:'indigo',auto:false,font:'',...S.ap};applyTheme();S.loaded=true;fbInit();render()})();
+</script></body></html>
