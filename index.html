@@ -168,12 +168,6 @@ svg.lucide{width:20px;height:20px}
 <input id="cf" type="file" accept="image/*" hidden>
 <div id="rd" class="hidden off"><div id="rtop"><button class="ic" data-a="rclose"><i data-lucide="chevron-left"></i></button><p id="rtt" class="flex-1 truncate serif px-1"></p><button class="ic" data-a="rsearch"><i data-lucide="search"></i></button><button class="ic" data-a="toc"><i data-lucide="list"></i></button><button class="ic" data-a="aa" style="font:700 16px Newsreader,serif">Aa</button><button class="ic" data-a="rmenu" aria-label="Menu"><i data-lucide="more-vertical"></i></button></div><div id="rv"></div><div id="rul"><div class="rulh" id="rulh" aria-label="Geser garis bantu"><i></i></div></div><div id="rsw"><input id="rsc" type="range" min="0" max="1000" value="0"></div><button id="rft" data-a="fcycle"></button><div id="rib" data-a="bmtoggle" aria-label="Bookmark aktif"><i></i></div><div id="smn"><button class="sw" data-a="hlc" data-i="yellow" style="--c:#ffd84a" aria-label="Kuning"></button><button class="sw" data-a="hlc" data-i="mint" style="--c:#6fdcab" aria-label="Hijau Mint"></button><button class="sw" data-a="hlc" data-i="sky" style="--c:#74c5f5" aria-label="Biru Langit"></button><button class="sw" data-a="hlc" data-i="pink" style="--c:#f6a5c9" aria-label="Pink Pastel"></button><button class="sw" data-a="hlc" data-i="violet" style="--c:#b79cf2" aria-label="Ungu"></button><i class="sep"></i><button class="smb" data-a="cmt" aria-label="Tambah Komentar"><i data-lucide="message-square-plus"></i></button><button class="smb" data-a="trn" aria-label="Translate"><i data-lucide="languages"></i></button><button class="smb" data-a="scopy" aria-label="Salin"><i data-lucide="copy"></i></button><button class="smb" data-a="sshare" aria-label="Share"><i data-lucide="share-2"></i></button><button class="smb del" data-a="hldel" aria-label="Hapus highlight"><i data-lucide="trash-2"></i></button><span class="smc"></span></div><div id="dic"></div><div id="rtts"></div><div id="trc"></div><div id="rmn" data-a="rmx"><div id="rmp" class="rmp"></div></div></div>
 <script>
-// =====================================================================
-//  FIREBASE CONFIG — isi dengan data dari Firebase Console
-//  (Project settings > Your apps > Web app > SDK setup > Config).
-//  Aktifkan: Authentication (Google), Firestore Database, Storage.
-//  Kosongkan apiKey = aplikasi tetap jalan offline/lokal tanpa cloud.
-// =====================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyBXkdUle1WjVQmhkxoVEQHF7UoiS49kgr8",
   authDomain: "book-tracker-e5725.firebaseapp.com",
@@ -183,25 +177,26 @@ const firebaseConfig = {
   appId: "1:736218305389:web:cbe2b98d7d1c77618ec064",
   measurementId: "G-2NPR4QXDMC"
 };
-// =====================================================================
 
 const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36),today=()=>new Date().toLocaleDateString('sv'),
 esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),hue=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 const db=localforage.createInstance({name:'pustaka',storeName:'data'}),files=localforage.createInstance({name:'pustaka',storeName:'files'});
 const N=new Date(),S={books:[],shelves:[],sess:{},target:20,del:[],supd:0,rs:{font:'orig',fs:100,lh:1.6,mg:5,al:'left',th:0,fl:'paginated'},fm:0,last:0,tab:'home',lib:{view:'grid',sel:false,picked:new Set()},sh:{sel:false,picked:new Set()},openShelf:null,user:null,sync:'off',loaded:false,draft:null,tmp:{},tr:{lang:'id',key:'',model:'gemini-2.5-flash'},tts:{rate:1,voice:''},ap:{th:'',day:'matcha',night:'indigo',auto:false,font:''},cal:{y:N.getFullYear(),m:N.getMonth(),sel:today()}};
 const bk=id=>S.books.find(b=>b.id==id),fb={},A={};
-/* anotasi: model data & merge antar-perangkat */
 const HC={yellow:['Kuning','#ffd84a','🟡'],mint:['Hijau Mint','#6fdcab','🟢'],sky:['Biru Langit','#74c5f5','🔵'],pink:['Pink Pastel','#f6a5c9','🩷'],violet:['Ungu','#b79cf2','🟣']};
 const live=a=>(a||[]).filter(x=>!x.del),hs=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7).toString(36),byPos=(a,b)=>(a.pct||0)-(b.pct||0)||(a.t||0)-(b.t||0);
 function migB(b){b.hls=b.hls||[];let ch=0;b.bm=(b.bm||[]).map(x=>{if(x.id)return x;ch=1;return{...x,id:'b'+(x.t||0).toString(36)+hs(x.cfi),u:x.t||0}});
  if(b.notes){ch=1;b.notes.forEach(n=>b.hls.push({id:'m'+(n.t||0).toString(36)+hs(n.cfi),cfi:n.cfi,q:n.q||'',c:'mint',text:n.text||'',t:n.t||0,u:n.t||0,loc:n.loc,pct:n.pct,label:''}));delete b.notes}
  if(ch)b.sy=0;return b}
-const mrg=(a,b)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});const lim=Date.now()-9e9;return[...m.values()].filter(x=>!x.del||x.u>lim)},
+const mrg=(a,b)=>{const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});const lim=Date.now()-63e9;return[...m.values()].filter(x=>!x.del||x.u>lim)},
 ahead=(a,b)=>{const m=new Map((b||[]).map(x=>[x.id,x.u||0]));return(a||[]).some(x=>(x.u||0)>(m.get(x.id)??-1))},
 pay=b=>{const{sy,...r}=b;return clean(r)};
-const persist=()=>db.setItem('st',{books:S.books,shelves:S.shelves,sess:S.sess,target:S.target,del:S.del,supd:S.supd,last:S.last,rs:S.rs,fm:S.fm,tr:S.tr,tts:S.tts,ap:S.ap});
+const persist=()=>db.setItem('st',{books:S.books,shelves:S.shelves,dead:S.dead,deadSh:S.deadSh,sess:S.sess,target:S.target,del:S.del,supd:S.supd,last:S.last,rs:S.rs,fm:S.fm,tr:S.tr,tts:S.tts,ap:S.ap});
+const mergeSess=(k,s)=>{const l=S.sess[k]||{t:0,b:{}},b={...(l.b||{})};Object.entries(s?.b||{}).forEach(([id,v])=>b[id]=Math.max(b[id]||0,v));S.sess[k]={t:Math.max(l.t||0,s?.t||0,Object.values(b).reduce((a,v)=>a+v,0)),b}};
+const shHash=s=>hs(JSON.stringify([s.name,s.ids||[]])),stampShelves=()=>S.shelves.forEach(s=>{const h=shHash(s);if(s.sh!==h){s.sh=h;s.u=Date.now()}});
+const dropDead=()=>{const d=S.dead||{};const gone=S.books.filter(b=>d[b.id]);if(gone.length){const ids=gone.map(b=>b.id);S.books=S.books.filter(b=>!d[b.id]);S.shelves.forEach(x=>x.ids=(x.ids||[]).filter(i=>!d[i]));ids.forEach(id=>{files.removeItem(id);files.removeItem('loc-'+id)})}const ds=S.deadSh||{};S.shelves=S.shelves.filter(x=>!ds[x.id])};
 let pt;const pushSoon=(ms=2000)=>{if(!S.user)return;clearTimeout(pt);pt=setTimeout(()=>push(true),ms)};
-const save=(imm=false)=>{S.supd=Date.now();if(imm&&S.user)push(true);else pushSoon();return persist()};
+const save=(imm=false)=>{stampShelves();S.supd=Date.now();if(imm&&S.user)push(true);else pushSoon();return persist()};
 const icons=()=>lucide.createIcons();
 function toast(m,i='check'){const t=document.createElement('div');t.className='toast';t.innerHTML=`<i data-lucide="${i}"></i>${esc(m)}`;$('#toasts').append(t);icons();setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},2300)}
 let hLock=0,lastPop=0;const navPush=t=>{if(!hLock&&history.state?.bkd!==t)try{history.pushState({bkd:t},'')}catch(e){}};
@@ -260,7 +255,7 @@ let lp,lpf=0;document.addEventListener('pointerdown',e=>{const c=e.target.closes
 ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lp)));
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(lpf&&t.dataset.a=='card'){lpf=0;return}A[t.dataset.a]?.(t.dataset.i,t,e)});
 A.close=(_,t,e)=>{if(e.target===t)closeOv()};A.x=closeOv;A.yes=()=>{closeOv();S.fn()};
-async function delBooks(ids){for(const id of ids){await files.removeItem(id);files.removeItem('loc-'+id);S.del.push(id)}S.books=S.books.filter(b=>!ids.includes(b.id));S.shelves.forEach(s=>s.ids=s.ids.filter(i=>!ids.includes(i)));await save();toast(ids.length+' buku dihapus','trash-2')}
+async function delBooks(ids){for(const id of ids){await files.removeItem(id);files.removeItem('loc-'+id);S.del.push(id);(S.dead=S.dead||{})[id]=Date.now()}S.books=S.books.filter(b=>!ids.includes(b.id));S.shelves.forEach(s=>s.ids=s.ids.filter(i=>!ids.includes(i)));await save();toast(ids.length+' buku dihapus','trash-2')}
 A.bulkdel=()=>{const ids=[...S.lib.picked];if(!ids.length)return;ask(`Hapus ${ids.length} buku?`,'Buku dan filenya akan dihapus permanen dari perangkat ini dan cloud.','Hapus',async()=>{await delBooks(ids);endSel('lib')})};
 A.bulkdone=async()=>{const p=S.lib.picked;if(!p.size)return;S.books.forEach(b=>{if(p.has(b.id)){b.finishedAt=Date.now();b.progress=1;b.upd=Date.now()}});await save();toast(p.size+' buku ditandai selesai','check-check');endSel('lib')};
 A.bulkshelf=()=>{if(S.lib.picked.size)pickShelf([...S.lib.picked])};
@@ -275,7 +270,6 @@ A.saveedit=async()=>{const b=bk(S.tmp.id);b.title=$('#et').value.trim()||b.title
 document.addEventListener('change',async e=>{const t=e.target,fls=t.files;if(!fls?.length)return;if(t.id=='cf'){const c=await rf(fls[0]);if(c){S.cvt.cover=c;$('#cvp').innerHTML=cov({title:S.cvt.title||'',cover:c})}t.value=''}if(t.id=='ef'){fls.length>1?parseBulk(fls):parse(fls[0]);t.value=''}});
 
 /* ---------- Tab 3: Add ---------- */
-/* fallback pembaca metadata EPUB (JSZip langsung) bila epub.js gagal */
 async function metaZip(buf){if(typeof JSZip=='undefined')throw new Error('library JSZip gagal dimuat (cek internet)');
  const z=await JSZip.loadAsync(buf),rd=async p=>{const x=z.file(p)||z.file(decodeURIComponent(p));return x?x.async('string'):''},
  cx=await rd('META-INF/container.xml'),op=/full-path="([^"]+)"/.exec(cx)?.[1];if(!op)throw new Error('bukan EPUB (container.xml tidak ada)');
@@ -322,7 +316,7 @@ A.mkshelf=async()=>{const n=$('#sn').value.trim();if(!n)return toast('Isi nama k
 A.shmenu=id=>sheet(`<h3 class="text-lg mb-2">${esc(S.shelves.find(s=>s.id==id).name)}</h3><button class="row" data-a="rnshelf" data-i="${id}"><i data-lucide="pencil"></i>Ganti Nama</button><button class="row red" data-a="delshelf" data-i="${id}"><i data-lucide="trash-2"></i>Hapus Koleksi</button>`);
 A.rnshelf=id=>{S.tmp.sid=id;sheet(`<h3 class="text-xl mb-3">Ganti Nama</h3><input id="sn" class="in" value="${esc(S.shelves.find(s=>s.id==id).name)}"><button class="btn" data-a="dorn">Simpan</button>`)};
 A.dorn=async()=>{const n=$('#sn').value.trim();if(!n)return;S.shelves.find(s=>s.id==S.tmp.sid).name=n;await save();closeOv();toast('Nama diperbarui','pencil');render(false)};
-A.delshelf=id=>ask('Hapus koleksi?','Buku di dalamnya tidak ikut terhapus dari pustaka.','Hapus',async()=>{S.shelves=S.shelves.filter(s=>s.id!=id);await save();toast('Koleksi dihapus','trash-2');render(false)});
+A.delshelf=id=>ask('Hapus koleksi?','Buku di dalamnya tidak ikut terhapus dari pustaka.','Hapus',async()=>{S.shelves=S.shelves.filter(s=>s.id!=id);(S.deadSh=S.deadSh||{})[id]=Date.now();await save();toast('Koleksi dihapus','trash-2');render(false)});
 A.addtosh=()=>{const s=S.shelves.find(x=>x.id==S.openShelf),L=S.books.filter(b=>!s.ids.includes(b.id));if(!L.length)return toast('Semua buku sudah ada di koleksi ini','info');S.tmp.pk=new Set();sheet(`<h3 class="text-xl mb-2">Tambah ke ${esc(s.name)}</h3>${L.map(b=>`<div class="row" data-a="tg" data-i="${b.id}"><span class="ck2"><i data-lucide="check"></i></span><div class="w-9 shrink-0">${cov(b)}</div><div class="min-w-0"><p class="t">${esc(b.title)}</p><p class="a">${esc(b.author)}</p></div></div>`).join('')}<button class="btn mt-4" data-a="confadd">Tambahkan yang dipilih</button>`)};
 A.tg=(id,t)=>{const p=S.tmp.pk;p.has(id)?p.delete(id):p.add(id);t.classList.toggle('on')};
 A.confadd=async()=>{const p=S.tmp.pk;if(!p.size)return toast('Pilih minimal satu buku','info');S.shelves.find(x=>x.id==S.openShelf).ids.push(...p);await save();closeOv();toast(p.size+' buku ditambahkan','folder-plus');render(false)};
@@ -350,43 +344,45 @@ A.calnav=n=>{const d=new Date(S.cal.y,S.cal.m+ +n);S.cal.y=d.getFullYear();S.cal
 /* ---------- Reader ---------- */
 let R=null;const TH=[['#1c1c1c','#ffffff'],['#4a3a28','#f1e4c8'],['#cfcfcf','#000000']],FN={orig:'',sans:'"DM Sans",system-ui,sans-serif',lit:'Literata,Georgia,serif',mer:'Merriweather,Georgia,serif'};
 const flat=(a,d=0)=>(a||[]).flatMap(t=>[{...t,d},...flat(t.subitems,d+1)]),hb=h=>(h||'').split('#')[0],sp=c=>(+(/\/6\/(\d+)/.exec(c||'')||[0,2])[1])/2-1,
-chap=h=>(R.toc.find(t=>hb(t.href)==hb(h))?.label||'').trim(),rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),
+chap=h=>(R?.toc?.find(t=>hb(t.href)==hb(h))?.label||'').trim(),rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\$&'),
 hl=(t,q)=>t.replace(new RegExp('('+rx(esc(q))+')','gi'),'<mark style="background:#ffd54a;color:#000;border-radius:3px">$1</mark>'),
-bmAt=()=>live(R.b.bm).find(x=>R.cur&&x.loc?x.loc===R.cur:x.cfi==R.b.cfi);
+bmAt=()=>live(R?.b?.bm).find(x=>R.cur&&x.loc?x.loc===R.cur:x.cfi==R.b.cfi);
 async function openReader(id,at){const b=bk(id);if(!b)return;let buf=await files.getItem(id);
  if(!buf&&S.user&&navigator.onLine){toast('Mengunduh buku…','download');try{buf=await(await fetch(await fb.st.ref(`users/${S.user.uid}/books/${id}.epub`).getDownloadURL())).arrayBuffer();await files.setItem(id,buf)}catch(e){}}
  if(!buf)return toast('File buku belum ada di perangkat ini','alert-circle');
  if(typeof ePub=='undefined')return toast('Mesin pembaca (epub.js) gagal dimuat — cek koneksi lalu muat ulang halaman','alert-circle');migB(b);navPush('reader');const rd=$('#rd');rd.classList.remove('hidden');rd.classList.add('off');$('#rtt').textContent=b.title;
  const fl=S.rs.fl==='scrolled-doc'?'scrolled-doc':'paginated';
- const o=ePub(buf,{openAs:'binary'}),rend=o.renderTo('rv',{width:'100%',height:'100%',flow:fl,spread:'none',manager:fl==='scrolled-doc'?'continuous':'default'});R={b,o,rend,n:0,act:Date.now(),toc:[],fl};
+ const o=ePub(buf,{openAs:'binary'}),rend=o.renderTo('rv',{width:'100%',height:'100%',flow:fl,spread:'none',manager:fl==='scrolled-doc'?'continuous':'default'});
+ /* FIX 1: Inisialisasi first:{} langsung agar tidak pernah undefined */
+ R={b,o,rend,n:0,act:Date.now(),toc:[],fl,first:{},jumping:0};
  rend.hooks.content.register(c=>{try{c.addStylesheet('https://fonts.googleapis.com/css2?family=Literata&family=Merriweather&family=DM+Sans&display=swap').catch?.(()=>{})}catch(e){}});
  applyRs();
  rend.hooks.content.register(c=>{try{const d=c.document,w=c.window,st=d.createElement('style');st.textContent='*{-webkit-touch-callout:none!important;touch-action:pan-y}';d.head.append(st);d.addEventListener('touchstart',e=>{const x=e.touches?.[0]?.clientX;if(x!=null&&(x<24||x>w.innerWidth-24))e.preventDefault()},{passive:false});d.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false},true);w.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false},true);d.addEventListener('selectionchange',()=>{const s=w.getSelection();if(!s||s.isCollapsed){setTimeout(()=>{if(R&&R.sel&&Date.now()-(R.md||0)>800&&(!w.getSelection()||w.getSelection().isCollapsed))hideSm()},200);return}clearTimeout(R._st);R._st=setTimeout(()=>{try{const q=s.toString().trim();if(q.length>=2&&!R.sm){const rg=s.getRangeAt(0),cfi=c.cfiFromRange(rg);R.selAt=Date.now();R.sel={cfi,q};R.hid=null;R.sc=c;showSm(c);dicShow(c,q)}}catch(e){}},260)})}catch(e){}});
- rend.on('relocated',l=>{hideSm();R.act=Date.now();const nc=l.start.cfi;if(nc&&nc!=b.cfi){b.cfi=nc;b.lastRead=Date.now();b.upd=Date.now();if(R.ready){b.progress=Math.max(0,Math.min(1,o.locations.percentageFromCfi(nc)));if(b.progress>.985&&!b.finishedAt){b.finishedAt=Date.now();setTimeout(()=>finModal(b),500)}}save()}R.href=l.start.href;spdTick(nc);upd()});
+ /* FIX 2: Guard pada relocated mencegah scroll looping saat lompat bab */
+ rend.on('relocated',l=>{if(!R||R.o!==o||!l?.start)return;if(R.jumping)return;hideSm();R.act=Date.now();const nc=l.start.cfi;if(nc&&nc!=b.cfi){b.cfi=nc;b.lastRead=Date.now();b.upd=Date.now();if(R.ready){b.progress=Math.max(0,Math.min(1,o.locations.percentageFromCfi(nc)));if(b.progress>.985&&!b.finishedAt){b.finishedAt=Date.now();setTimeout(()=>finModal(b),500)}}save()}R.href=l.start.href;spdTick(nc);upd()});
  let x0,y0;rend.on('touchstart',e=>{x0=e.changedTouches[0].screenX;y0=e.changedTouches[0].screenY});rend.on('touchend',(e,c)=>{if(S.rs.fl==='scrolled-doc')return;const dx=e.changedTouches[0].screenX-x0,dy=e.changedTouches[0].screenY-y0;c=c||rend.getContents()[0];if(R.sm||c?.window.getSelection().toString().trim())return;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1)});
  rend.on('click',(e,c)=>{c=c||rend.getContents()[0];if(Date.now()-(R.selAt||0)<450)return;if(cornerTap(e,c))return;if(c?.window.getSelection().toString().trim())return;if(R.sm){hideSm(1);return}const hh=hlAt(e,c);if(hh){R.act=Date.now();showHl(hh,c);return}if(S.rs.fl==='scrolled-doc'){R.act=Date.now();rd.classList.toggle('off');return}const w=document.documentElement.clientWidth,x=e.clientX%w;R.act=Date.now();x<w*.28?go(-1):x>w*.72?go(1):rd.classList.toggle('off')});
  rend.on('selected',(cfi,c)=>{if(Date.now()-(R.dtz||0)<900){try{c.window.getSelection().removeAllRanges()}catch(e){}return}const q=c.window.getSelection().toString().trim();if(q.length<2)return;R.selAt=Date.now();R.sel={cfi,q};R.hid=null;R.sc=c;showSm(c);dicShow(c,q)});
  rend.on('rendered',()=>{if(R?.o===o){R.shown=1;$('#rerr')?.remove()}});o.opened.catch(e=>rdFail(e,o));rend.display(at||b.cfi||undefined).then(()=>{if(R?.o===o)R.shown=1}).catch(e=>rdFail(e,o));setTimeout(()=>{if(R?.o===o&&!R.shown)rdFail(new Error('Tidak ada respons dari pembaca EPUB (timeout)'),o)},12000);pullBook(b);
  o.loaded.navigation.then(n=>{if(R?.o===o)R.toc=flat(n.toc)});
  o.ready.then(async()=>{const lc=await files.getItem('loc-'+id);if(lc)o.locations.load(lc);else{await o.locations.generate(1200);files.setItem('loc-'+id,o.locations.save())}
-  if(R?.o!==o)return;const n=o.locations.length();R.first={};for(let i=0;i<n;i++){const p=sp(o.locations.cfiFromLocation(i));if(!(p in R.first))R.first[p]=i}
-  R.ready=1;if(b.cfi)b.progress=o.locations.percentageFromCfi(b.cfi);upd()}).catch(()=>{});
+  if(R?.o!==o)return;const n=o.locations.length();const firstMap={};for(let i=0;i<n;i++){const p=sp(o.locations.cfiFromLocation(i));if(!(p in firstMap))firstMap[p]=i}
+  R.first=firstMap;R.ready=1;if(b.cfi)b.progress=o.locations.percentageFromCfi(b.cfi);upd()}).catch(()=>{});
  R.timer=setInterval(()=>{if(document.hidden||Date.now()-R.act>18e4)return;const d=today(),s=S.sess[d]??={t:0,b:{}};s.t+=5;s.b[id]=(s.b[id]||0)+5;b.lastRead=Date.now();b.upd=Date.now();if(++R.n%12==0)persist()},5000)}
-/* gagal menampilkan buku: coba ulang dari awal, bila tetap gagal tampilkan alasannya */
 function rdFail(e,o){if(!R||R.o!==o||R.shown)return;console.error('Reader gagal',e);
  if(!R.retried&&R.b.cfi){R.retried=1;R.b.cfi=undefined;R.rend.display().then(()=>{if(R?.o===o)R.shown=1}).catch(x=>rdFail(x,o));return}
  if($('#rerr'))return;$('#rd').classList.remove('off');
  $('#rv').insertAdjacentHTML('beforeend',`<div id="rerr" style="position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;z-index:2"><div><p class="serif" style="font-size:20px;margin-bottom:6px">Buku tidak bisa ditampilkan</p><p style="opacity:.65;font-size:13px;word-break:break-word">${esc(String(e?.message||e||'Penyebab tidak diketahui').slice(0,180))}</p></div></div>`)}
-/* flip halaman */
-function flip(d,fn){const el=$('#rv');el.style.transition='transform .15s ease-out,opacity .15s';el.style.transform=`translateX(${d>0?-16:16}px)`;el.style.opacity='.65';setTimeout(()=>{fn();el.style.transition='none';el.style.transform=`translateX(${d>0?16:-16}px)`;requestAnimationFrame(()=>{el.style.transition='transform .18s ease-out,opacity .18s';el.style.transform='none';el.style.opacity='1'})},130)}
-function go(d){if(R.busy)return;R.busy=1;hideSm();trHide();setTimeout(()=>R.busy=0,320);R.act=Date.now();if(R.hl){R.rend.annotations.remove(R.hl,'highlight');R.hl=null}if(S.rs.fl==='scrolled-doc'){d>0?R.rend.next():R.rend.prev();return}flip(d,()=>d>0?R.rend.next():R.rend.prev())}
-/* footer 4 mode + scrubber */
-function upd(){if(!R)return;const{o,b}=R,n=o.locations.length();$('#rib').classList.toggle('on',!!bmAt());if(!n)return $('#rft').textContent='Menghitung halaman…';
- const cur=Math.max(0,o.locations.locationFromCfi(b.cfi||o.locations.cfiFromLocation(0)))+1,p=sp(b.cfi),nx=Object.values(R.first).find(v=>v>R.first[p])??n,rem=nx-cur,pc=b.progress||0;R.cur=cur;$('#rsc').value=Math.round(pc*1000);$('#rib').classList.toggle('on',!!bmAt());
+/* flip halaman: lewati animasi CSS transform jika mode scrolled-doc agar continuous manager tidak terpicu scroll ulang */
+function flip(d,fn){const el=$('#rv');if(S.rs.fl==='scrolled-doc'){fn();return}el.style.transition='transform .15s ease-out,opacity .15s';el.style.transform=`translateX(${d>0?-16:16}px)`;el.style.opacity='.65';setTimeout(()=>{fn();el.style.transition='none';el.style.transform=`translateX(${d>0?16:-16}px)`;requestAnimationFrame(()=>{el.style.transition='transform .18s ease-out,opacity .18s';el.style.transform='none';el.style.opacity='1'})},130)}
+function go(d){if(!R||R.busy)return;R.busy=1;hideSm();trHide();setTimeout(()=>{if(R)R.busy=0},320);R.act=Date.now();if(R.hl){R.rend.annotations.remove(R.hl,'highlight');R.hl=null}if(S.rs.fl==='scrolled-doc'){d>0?R.rend.next():R.rend.prev();return}flip(d,()=>d>0?R.rend.next():R.rend.prev())}
+/* footer 4 mode + scrubber (aman dari R.first null/undefined) */
+function upd(){if(!R)return;const{o,b}=R,n=o.locations?.length()||0;$('#rib').classList.toggle('on',!!bmAt());if(!n||!R.ready)return $('#rft').textContent='Menghitung halaman…';
+ const cur=Math.max(0,o.locations.locationFromCfi(b.cfi||o.locations.cfiFromLocation(0)))+1,p=sp(b.cfi),firstMap=R.first||{},nx=Object.values(firstMap).find(v=>v>(firstMap[p]??-1))??n,rem=nx-cur,pc=b.progress||0;R.cur=cur;$('#rsc').value=Math.round(pc*1000);$('#rib').classList.toggle('on',!!bmAt());
  $('#rft').textContent=[`${cur} / ${n}`,Math.round(pc*100)+'%',rem>0?`${rem} halaman tersisa di bab ini`:'Halaman terakhir di bab ini',n-cur>0?`${n-cur} halaman lagi tamat`:'Tamat',etaTxt(rem)][S.fm||0]}
 A.fcycle=()=>{S.fm=(S.fm+1)%5;persist();upd()};
 document.addEventListener('input',e=>{if(e.target.id=='rsc'&&R?.ready){const n=R.o.locations.length();$('#rft').textContent=Math.max(1,Math.round(e.target.value/1000*n))+' / '+n}});
-document.addEventListener('change',e=>{if(e.target.id=='rsc'&&R?.ready)flip(1,()=>R.rend.display(R.o.locations.cfiFromPercentage(e.target.value/1000)))});
+document.addEventListener('change',e=>{if(e.target.id=='rsc'&&R?.ready)A.jump(R.o.locations.cfiFromPercentage(e.target.value/1000))});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&R)save(true)});window.addEventListener('pagehide',()=>{if(R)save(true)});
 /* menu Aa */
 function applyRs(){const r=S.rs,[c,bg]=TH[r.th],t=R.rend.themes;$('#rd').style.cssText=`background:${bg};color:${c};--pg:${bg}`;t.override('color',c,true);t.override('background',bg);t.fontSize(r.fs+'%');t.override('line-height',r.lh,true);t.override('text-align',r.al,true);FN[r.font]?t.override('font-family',FN[r.font],true):t.removeOverride('font-family');$('#rv').style.padding='0 '+r.mg+'vw';try{R.rend.resize()}catch(e){}redrawAnn();rulApply()}
@@ -407,7 +403,9 @@ function tocTab(t='ch'){const b=R.b,cur=hb(R.href),cf=R.cf||'';
   h+=L.map(x=>`<div class="row" style="align-items:flex-start"><button class="flex-1 text-left" data-a="jumpc" data-i="${esc(x.cfi)}"><p style="white-space:normal;border-left:4px solid ${(HC[x.c]||HC.yellow)[1]};padding-left:9px;font-size:13px;line-height:1.45">${esc(x.q.length>220?x.q.slice(0,220)+'…':x.q)}</p>${x.text?`<p class="text-sm mt-2" style="display:flex;gap:6px"><i data-lucide="message-square-text" style="width:15px;height:15px;flex:none;margin-top:2px;color:var(--ac)"></i><span>${esc(x.text)}</span></p>`:''}<p class="a mt-1">${pgOf(x)}${x.label?' · '+esc(x.label):''}</p></button><div class="flex flex-col"><button class="ic" style="width:34px;height:34px" data-a="ntsh" data-i="${x.id}"><i data-lucide="share-2"></i></button><button class="ic" style="width:34px;height:34px" data-a="nted" data-i="${x.id}"><i data-lucide="pencil"></i></button><button class="ic" style="width:34px;height:34px" data-a="delnote" data-i="${x.id}"><i data-lucide="trash-2"></i></button></div></div>`).join('')||empty(cf?'Tidak ada highlight warna ini':'Belum ada catatan','Blok teks di buku, lalu pilih warna atau tambah komentar.')}
  sheet(h+'</div>');R.tt=t}
 A.toc=()=>tocTab();A.toctab=t=>tocTab(t);A.cfil=v=>{R.cf=v;tocTab('nt')};
-A.jump=h=>{closeOv();flip(1,()=>R.rend.display(h))};A.jumpc=c=>A.jump(c);A.readat=(id,t)=>openReader(id,t.dataset.k);
+/* FIX 2: Lompat bab dengan kunci R.jumping agar tidak looping di mode scroll */
+A.jump=async h=>{closeOv();if(!R||!h)return;R.jumping=1;try{await new Promise(ok=>flip(1,async()=>{try{await R.rend.display(h)}catch(e){}ok()}))}finally{setTimeout(()=>{if(R){R.jumping=0;upd()}},450)}};
+A.jumpc=c=>A.jump(c);A.readat=(id,t)=>openReader(id,t.dataset.k);
 A.delbm=id=>{const x=R.b.bm.find(y=>y.id==id);if(!x)return;x.del=1;x.u=Date.now();annSave();upd();tocTab('bm')};
 A.delnote=id=>{doDelHl(id);tocTab('nt')};
 A.nted=id=>{const h=hlOf(id);S.tmp.cm={hid:id,c:h.c,from:'toc'};cmSheet()};
@@ -460,7 +458,7 @@ A.bmtoggle=()=>{closeRm();const b=R.b,x=bmAt(),now=Date.now();
  annSave();upd()};
 
 /* ---------- Export catatan (.md / .txt) ---------- */
-const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||'buku';
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||'buku';
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
 function notesDoc(b,f){const md=f=='md',H=live(b.hls).sort(byPos),B=live(b.bm).sort(byPos),pg=x=>`Hal. ${x.loc||'-'} (${Math.round((x.pct||0)*100)}%)`,L=[],
  dt=new Date().toLocaleDateString('id',{day:'numeric',month:'long',year:'numeric'});
@@ -498,7 +496,7 @@ function qcHTML(){const s=S.qc,o=s.o,b=s.b,col=(HC[o.c]||HC.yellow)[1],q0=o.q.re
  return `<div id="qcard" style="${base}background:#f4eee1;background-image:radial-gradient(circle at 15% 10%,#fffaf0,transparent 55%),radial-gradient(circle at 90% 95%,#e9dec6,transparent 50%);color:#2a241c;padding:120px 110px 96px"><div style="font:500 240px/1 Newsreader,Georgia,serif;color:${col};height:110px">“</div><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px"><p style="margin:0;font:500 ${fz}px/1.4 Newsreader,Georgia,serif"><span style="background:linear-gradient(transparent 60%,${col}88 60%,${col}88 94%,transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone">${eq}</span></p>${cm?`<p style="margin:0;font:italic 500 ${cz}px/1.5 Newsreader,Georgia,serif;opacity:.78;border-left:6px solid ${col};padding-left:32px">${esc(cm)}</p>`:''}</div><div style="border-top:2px solid #2a241c26;padding-top:40px;display:flex;align-items:center;gap:30px">${cv(76)}<div style="min-width:0"><div style="font:600 40px/1.2 Newsreader,Georgia,serif">${ttl}</div><div style="font:700 26px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.55;margin-top:10px">${au}</div></div></div></div>`}
 $('#smn').addEventListener('pointerdown',e=>{if(R)R.md=Date.now();e.preventDefault()});
 
-/* ---------- Sinkron anotasi: tarik versi terbaru satu buku saat Reader dibuka ---------- */
+/* ---------- Sinkron anotasi ---------- */
 async function pullBook(b){if(!S.user||!navigator.onLine)return;
  try{const s=await fb.fs.collection('users').doc(S.user.uid).collection('books').doc(b.id).get();if(!s.exists||R?.b!==b)return;const r=migB(s.data());
   if(ahead(r.hls,b.hls)||ahead(r.bm,b.bm)){const h=mrg(b.hls,r.hls),m=mrg(b.bm,r.bm);b.hls=h;b.bm=m;if(ahead(h,r.hls)||ahead(m,r.bm)){b.sy=0;pushSoon()}await persist();redrawAnn();upd()}}catch(e){}}
@@ -507,14 +505,8 @@ A.rsearch=()=>{sheet(`<h3 class="text-xl mb-3">Cari di dalam buku</h3><div class
 A.dosearch=async()=>{const q=$('#sq').value.trim(),o=R.o,out=[];if(q.length<2)return toast('Minimal 2 huruf','info');$('#sres').innerHTML='<div class="sk h-14 mb-2"></div><div class="sk h-14 mb-2"></div><div class="sk h-14"></div>';
  try{for(const it of o.spine.spineItems){await it.load(o.load.bind(o));const r=it.find(q);it.unload();r.forEach(x=>out.push({...x,href:it.href}));if(out.length>=80)break}}catch(e){}
  R.res=out;$('#sres').innerHTML=out.length?out.map((x,i)=>`<button class="row" data-a="gores" data-i="${i}" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="a" style="color:var(--ac)">${R.ready?'Hal. '+(o.locations.locationFromCfi(x.cfi)+1)+' · ':''}${esc(chap(x.href)||'Bagian buku')}</span><span class="text-sm" style="line-height:1.45">${hl(esc(x.excerpt),q)}</span></button>`).join(''):empty('Tidak ditemukan','Coba kata lain.')};
-A.gores=i=>{const x=R.res[i];closeOv();flip(1,()=>R.rend.display(x.cfi));setTimeout(()=>{if(!R)return;R.hl=x.cfi;R.rend.annotations.highlight(x.cfi,{},null,'hl',{fill:'#ffd54a','fill-opacity':'.6','mix-blend-mode':'multiply'})},450)};
+A.gores=i=>{const x=R.res[i];A.jump(x.cfi);setTimeout(()=>{if(!R)return;R.hl=x.cfi;R.rend.annotations.highlight(x.cfi,{},null,'hl',{fill:'#ffd54a','fill-opacity':'.6','mix-blend-mode':'multiply'})},500)};
 A.rclose=async()=>{if(!R)return;const r=R;R=null;amStop();ttsStop(1);trHide();hideSm();closeRm();$('#rib').classList.remove('on');clearInterval(r.timer);r.b.upd=Date.now();try{r.o.destroy()}catch(e){}$('#rd').classList.add('hidden');$('#rv').innerHTML='';$('#rv').style.padding='';rulApply();dicHide();await save(true);render(false)};
-
-/* =====================================================================
-   BATCH 2 — PENGALAMAN BACA PREMIUM
-   1) Kamus cepat  2) Reading Ruler  3) Ambient mixer (Web Audio)
-   4) Double-tap bookmark + estimasi waktu selesai bab
-   ===================================================================== */
 
 /* ---------- 1) Instant Dictionary ---------- */
 const DIC={id:0,cache:new Map(),au:null,word:'',audio:'',a:null};
@@ -569,7 +561,7 @@ const rulEnd=()=>{if(rulD){rulD=0;persist()}};
 document.addEventListener('pointerup',rulEnd);document.addEventListener('pointercancel',rulEnd);
 addEventListener('resize',()=>{if(R)rulApply()});
 
-/* ---------- 3) Ambient Sound Mixer (Web Audio, 100% offline) ---------- */
+/* ---------- 3) Ambient Sound Mixer ---------- */
 const AM={ctx:null,mg:null,v:null,buf:{},names:{rain:'Hujan Rintik',white:'White Noise',brown:'Brown Noise'}};
 function amCtx(){if(!AM.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AM.ctx=new C();AM.mg=AM.ctx.createGain();AM.mg.gain.value=0;AM.mg.connect(AM.ctx.destination);amVol()}return AM.ctx}
 function amVol(){if(!AM.ctx)return;const v=(S.rs.av??35)/100;AM.mg.gain.setTargetAtTime(v*v*.8,AM.ctx.currentTime,.05)}
@@ -615,18 +607,13 @@ function cornerTap(e,c){if(!R||e.clientX==null)return false;
  if(c?.window.getSelection().toString().trim()||R.sm||hlAt(e,c))return false;
  R.dt=setTimeout(()=>{R.dt=0;if(R){R.act=Date.now();go(1)}},290);return true}
 
-/* ---------- 4b) Estimasi waktu selesai bab (kecepatan baca pribadi) ---------- */
+/* ---------- 4b) Estimasi waktu selesai bab ---------- */
 function spdTick(cfi){if(!R||!R.ready)return;let loc;try{loc=R.o.locations.locationFromCfi(cfi)}catch(e){return}if(!(loc>=0))return;
  const now=Date.now(),P=R.sp;
  if(P&&loc!==P.l){const dl=loc-P.l,dt=(now-P.t)/1000;if(dl>0&&dl<=3&&dt>=4){const s=dt/dl;if(s>=12&&s<=240){const o=S.rs.spl;S.rs.spl=Math.round((o?o*.85+s*.15:s)*10)/10}}}
  if(!P||loc!==P.l)R.sp={l:loc,t:now}}
 function etaTxt(rem){if(!(rem>0))return'Halaman terakhir di bab ini';const spl=Math.min(240,Math.max(12,S.rs.spl||55)),mm=Math.max(1,Math.round(rem*spl/60)),
  t=mm>=60?`${Math.floor(mm/60)} jam${mm%60?' '+mm%60+' menit':''}`:`${mm} menit`;return`± ${t} lagi selesai bab ini`}
-
-/* =====================================================================
-   BATCH 3 — Target harian, filter Pustaka, modal tamat + rating,
-   statistik ringkas, backup/restore JSON
-   ===================================================================== */
 
 /* ---------- Filter cepat Pustaka ---------- */
 const LF={all:['Semua',()=>true],read:['Sedang Dibaca',b=>!b.finishedAt&&b.progress>0],new:['Belum Dibaca',b=>!b.finishedAt&&!b.progress],done:['Selesai (100%)',b=>!!b.finishedAt]};
@@ -669,7 +656,7 @@ async function bkApply(d){try{const ids=new Set();
  d.books.forEach(r0=>{if(!r0||!r0.id)return;const r=migB({...r0});ids.add(r.id);const i=S.books.findIndex(x=>x.id==r.id);
   if(i<0){r.sy=0;S.books.push(r);return}
   const l=S.books[i],nb=(r.upd||0)>(l.upd||0)?{...l,...r}:{...r,...l};nb.hls=mrg(l.hls,r.hls);nb.bm=mrg(l.bm,r.bm);nb.sy=0;S.books[i]=nb});
- Object.entries(d.sess||{}).forEach(([k,s])=>{const l=S.sess[k]||{t:0,b:{}},b={...(l.b||{})};Object.entries(s?.b||{}).forEach(([id,v])=>b[id]=Math.max(b[id]||0,v));S.sess[k]={t:Math.max(l.t||0,s?.t||0),b}});
+ Object.entries(d.sess||{}).forEach(([k,s])=>mergeSess(k,s));ids.forEach(i=>{if(S.dead)delete S.dead[i]});(d.shelves||[]).forEach(x=>{if(x&&S.deadSh)delete S.deadSh[x.id]});
  (d.shelves||[]).forEach(s=>{if(!s||!s.id)return;const l=S.shelves.find(x=>x.id==s.id);if(l)l.ids=[...new Set([...(l.ids||[]),...(s.ids||[])])];else S.shelves.push({...s,ids:s.ids||[]})});
  if(d.target)S.target=Math.max(1,+d.target||20);
  if(d.rs)S.rs={...S.rs,...d.rs};if(d.fm!=null)S.fm=(+d.fm||0)%5;if(d.tts)S.tts={...S.tts,...d.tts};if(d.ap)S.ap={...S.ap,...d.ap};
@@ -678,7 +665,7 @@ async function bkApply(d){try{const ids=new Set();
  catch(e){console.error(e);toast('Gagal memulihkan data','alert-circle')}}
 
 /* =====================================================================
-   FITUR 1 — BACAKAN LISAN (Text-to-Speech, window.speechSynthesis)
+   FITUR 1 — BACAKAN LISAN (Text-to-Speech)
    ===================================================================== */
 const TT={on:0,pl:0,ps:[],items:[],k:0,g:0,tk:0,turning:0,empty:0,err:0,cfi:''},sleep=ms=>new Promise(r=>setTimeout(r,ms)),
 RATES=[[.8,'0.8x'],[1,'1.0x'],[1.25,'1.25x'],[1.5,'1.5x']],
@@ -695,7 +682,6 @@ try{speechSynthesis.addEventListener('voiceschanged',()=>{if(TT.on)ttsFillVoices
 function ttsBuild(){$('#rtts').innerHTML=`<div class="ttsr"><button class="ic" data-a="ttsp" aria-label="Paragraf sebelumnya"><i data-lucide="skip-back"></i></button><button class="ttsb" id="ttspp" data-a="ttspp" aria-label="Play/Pause"></button><button class="ic" data-a="ttss" aria-label="Stop"><i data-lucide="square"></i></button><button class="ic" data-a="ttsn" aria-label="Paragraf berikutnya"><i data-lucide="skip-forward"></i></button><select id="ttsv" class="ttssel" aria-label="Pilihan suara"></select></div><div class="ttsr"><span class="ttsi" id="ttsi" title="Paragraf">¶ –</span>${RATES.map(([r,l])=>`<button class="tc" data-a="ttsr" data-i="${r}">${l}</button>`).join('')}</div>`;ttsFillVoices();ttsUI()}
 function ttsUI(){const pp=$('#ttspp');if(!pp)return;pp.innerHTML=`<i data-lucide="${TT.on&&TT.pl?'pause':'play'}"></i>`;const n=TT.ps.length,p=TT.items[TT.k]?.p;$('#ttsi').textContent=n?`¶ ${(p??n-1)+1}/${n}`:'¶ –';
  document.querySelectorAll('#rtts .tc').forEach(b=>b.classList.toggle('on',+b.dataset.i===S.tts.rate));icons()}
-/* ambil teks yang terlihat di halaman aktif, dikelompokkan per paragraf */
 function ttsPage(){const c=R.rend.getContents()[0];if(!c)return[];const doc=c.document,fr=c.window.frameElement;if(!fr)return[];
  const f=fr.getBoundingClientRect(),v=$('#rv').getBoundingClientRect(),inV=q=>{const x=f.left+q.left+q.width/2;return x>v.left&&x<v.right},
  w=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),bl=new Map();let n;
@@ -716,7 +702,6 @@ function ttsSay(){if(!TT.on||!TT.pl||!R)return;const it=TT.items[TT.k];if(!it)re
    if(++TT.err>3){ttsStop(1);return toast('Suara tidak dapat diputar di perangkat ini','volume-x')}TT.k++;ttsSay()};
   speechSynthesis.speak(u)};
  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(run,80)}else run()}
-/* halaman habis → balik halaman otomatis (animasi flip) → lanjut baca */
 async function ttsNext(){if(!TT.on||!R||TT.turning)return;const tk=++TT.tk,R0=R,b=R.b,c0=b.cfi;TT.turning=1;TT.g++;try{speechSynthesis.cancel()}catch(e){}ttsUI();
  const w=new Promise(r=>{const h=()=>{try{R0.rend.off('relocated',h)}catch(e){}r()};R0.rend.on('relocated',h);setTimeout(h,2200)});
  R0.busy=0;go(1);await w;await sleep(550);
@@ -749,7 +734,10 @@ async function trFree(text,tl){
  try{let out='';for(const p of trChunks(text,1200)){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(tl)+'&dt=t&q='+encodeURIComponent(p));if(!r.ok)throw 0;const j=await r.json();out+=j[0].map(x=>x[0]).join('')+' '}if(!out.trim())throw 0;return{t:out.trim(),s:'Google Translate · gratis'}}
  catch(e){let out='';for(const p of trChunks(text,450)){const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(p)+'&langpair=Autodetect|'+encodeURIComponent(tl));const j=await r.json();if(+j.responseStatus!=200)throw new Error(j.responseDetails||'gagal');out+=j.responseData.translatedText+' '}return{t:out.trim(),s:'MyMemory · gratis'}}}
 async function trGem(text,tl,ctx){const{key,model}=S.tr,lang=TL[tl]||tl,
- prompt=`Kamu adalah penerjemah sastra profesional. Terjemahkan TEKS ke bahasa ${lang}. Pertahankan nada, gaya, ritme, dan nuansa sastra penulis; pilih padanan yang natural dan idiomatis, bukan terjemahan harfiah.${ctx?' Gunakan KONTEKS hanya untuk memahami makna, jangan diterjemahkan.':''} Jika TEKS sudah berbahasa ${lang}, kembalikan apa adanya. Balas HANYA dengan hasil terjemahan, tanpa penjelasan, catatan, atau tanda kutip tambahan.\n\n${ctx?'KONTEKS:\n'+ctx+'\n\n':''}TEKS:\n${text}`,
+ prompt=`Kamu adalah penerjemah sastra profesional. Terjemahkan TEKS ke bahasa ${lang}. Pertahankan nada, gaya, ritme, dan nuansa sastra penulis; pilih padanan yang natural dan idiomatis, bukan terjemahan harfiah.${ctx?' Gunakan KONTEKS hanya untuk memahami makna, jangan diterjemahkan.':''} Jika TEKS sudah berbahasa ${lang}, kembalikan apa adanya. Balas HANYA dengan hasil terjemahan, tanpa penjelasan, catatan, atau tanda kutip tambahan.
+
+${ctx?'KONTEKS:\n'+ctx+'\n\n':''}TEKS:
+${text}`,
  r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model||'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.3}})}),
  j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
  const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('Respons kosong');return t}
@@ -769,7 +757,6 @@ const trHide=()=>{TR.id++;const c=$('#trc');if(c)c.className=''};
 A.trn=()=>{if(!R||!(R.sel||R.hid))return;const q=((R.hid?hlOf(R.hid)?.q:R.sel.q)||'').replace(/\s+/g,' ').trim().slice(0,3000);if(!q)return;
  const ctx=trCtx(),pos=$('#smn').getBoundingClientRect().top>innerHeight*.5?'top':'bot';hideSm(1);TR.q=q;TR.ctx=ctx.length>q.length+20?ctx:'';trBuild(pos);trRun()};
 A.trx=trHide;A.trcp=()=>{if(TR.last)copyTxt(TR.last)};
-/* kartu pengaturan di tab "Saya" (My Page) */
 const trCard=()=>`<div class="card mt-3"><div class="flex items-center gap-2 mb-1"><i data-lucide="languages"></i><b class="text-sm">Terjemahan</b></div><p class="mut text-xs mb-3">Secara bawaan memakai layanan terjemahan gratis. Isi API Key Gemini untuk hasil yang lebih bernuansa sastra.</p><label class="lb">Bahasa tujuan</label><select id="trl" class="in">${trOpts(S.tr.lang)}</select><label class="lb">Gemini API Key (opsional)</label><div class="flex items-center gap-2"><input id="trk" type="password" class="in" placeholder="AIza…" value="${esc(S.tr.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ic" data-a="trkey" aria-label="Tampilkan key" style="margin-bottom:8px"><i data-lucide="eye"></i></button></div><label class="lb">Model Gemini</label><input id="trm" class="in" value="${esc(S.tr.model)}" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="mut text-xs mb-3">Key hanya disimpan di perangkat ini dan tidak ikut sinkron ke cloud.</p><button class="btn btn2" data-a="trtest"><i data-lucide="plug-zap"></i>Uji koneksi Gemini</button></div>`;
 A.trkey=()=>{const i=$('#trk');if(i)i.type=i.type=='password'?'text':'password'};
 A.trtest=async()=>{if(!S.tr.key)return toast('Isi API Key terlebih dulu','key-round');if(!navigator.onLine)return toast('Sedang offline','wifi-off');toast('Menguji koneksi…','loader');
@@ -781,10 +768,10 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id=='trk'){S.tr.key=t.value.trim();persist();toast(S.tr.key?'API Key disimpan di perangkat':'API Key dihapus','key-round')}
  else if(t.id=='trm'){S.tr.model=t.value.trim()||'gemini-2.5-flash';t.value=S.tr.model;persist()}});
 
-/* tampilkan error JS tak terduga sebagai toast agar mudah didiagnosis */
 let gerrN=0;const gerr=m=>{const s=String(m||'');if(!s||/ResizeObserver|Script error|AbortError|cancelled|canceled|The play\(\) request|NotAllowedError|epub|locations|SecurityError|Blocked a frame/i.test(s))return;console.warn('[App]',s);if(gerrN++<2)toast('Error: '+s.slice(0,70),'alert-circle')};addEventListener('error',e=>{if(e.target&&e.target!==window)return;gerr(e.message)});addEventListener('unhandledrejection',e=>gerr(e.reason?.message||e.reason));
+
 /* =====================================================================
-   BATCH 1 — TAMPILAN & TEMA (tema global + font UI)
+   BATCH 1 — TAMPILAN & TEMA
    ===================================================================== */
 const THEMES={matcha:{n:'Matcha & Rose',b:'#F4F6F0',s:'#FFFFFF',a:'#4A6B3E',c:'#E88DAE',t:'#1F291E'},peony:{n:'Peony & Olive',b:'#F9F2F4',s:'#FFFFFF',a:'#422128',c:'#8FA342',t:'#2D171C'},vanilla:{n:'Vanilla & Blackberry',b:'#F6F2E9',s:'#FDFBF7',a:'#3B2846',c:'#8E6CA8',t:'#24192B'},porcelain:{n:'Porcelain & Breeze',b:'#F2F6F9',s:'#FFFFFF',a:'#3D1234',c:'#9EC2E6',t:'#1C0B18'},nectar:{n:'Nectar & Bistre',b:'#FAF6EB',s:'#FFFDF7',a:'#36200E',c:'#F2A324',t:'#241509'},
  indigo:{n:'Space Indigo',b:'#151926',s:'#1E2436',a:'#D6F599',c:'#9EE070',t:'#F1F5F9'},blackberry:{n:'Blackberry Glaze',b:'#0F1413',s:'#18201E',a:'#E6B8E0',c:'#C98BC2',t:'#F1F5F9'},plum:{n:'Plum & Ice Sky',b:'#1C1218',s:'#291B23',a:'#A8E0DC',c:'#E082A6',t:'#F8FAFC'},attica:{n:'Attica Night',b:'#121216',s:'#1C1C22',a:'#9CC4A8',c:'#B8D8C0',t:'#F1F5F9'},moss:{n:'Gothic Moss',b:'#161214',s:'#211B1E',a:'#729CA6',c:'#92BCC7',t:'#F1F5F9'}},
@@ -823,22 +810,29 @@ function fbInit(){if(!firebaseConfig.apiKey){S.sync='nocfg';return}
  try{firebase.initializeApp(firebaseConfig);fb.auth=firebase.auth();fb.fs=firebase.firestore();fb.st=firebase.storage();S.sync='off';
   fb.auth.onAuthStateChanged(async u=>{S.user=u;S.sync=u?'idle':'off';if(u&&navigator.onLine){try{await pull();await push(true)}catch(e){S.sync='err'}}ui()})}catch(e){S.sync='err'}}
 const clean=o=>JSON.parse(JSON.stringify(o));
+/* FIX 3: Isolasi error upload Firebase Storage (storage/unknown) agar progres & catatan Firestore tetap tersinkron */
 async function push(q){if(!S.user)return toast('Masuk dulu untuk sinkronisasi','log-in');if(!navigator.onLine)return toast('Sedang offline','wifi-off');
- S.sync='busy';ui();try{const p=S.user.uid,u=fb.fs.collection('users').doc(p),col=u.collection('books');
-  for(const b of S.books){if(!b.up){const f=await files.getItem(b.id);if(f){await fb.st.ref(`users/${p}/books/${b.id}.epub`).put(new Blob([f],{type:'application/epub+zip'}));b.up=true}}
+ S.sync='busy';ui();let stWarn=0;try{const p=S.user.uid,u=fb.fs.collection('users').doc(p),col=u.collection('books');
+  for(const b of S.books){if(!b.up){const f=await files.getItem(b.id);if(f){try{await fb.st.ref(`users/${p}/books/${b.id}.epub`).put(new Blob([f],{type:'application/epub+zip'}));b.up=true}catch(se){stWarn=1;console.warn('Storage upload dilewati:',se.code||se.message)}}}
    if(!b.sy||(b.upd||0)>b.sy){const u0=b.upd||1,ref=col.doc(b.id);
-    /* transaksi: gabungkan highlight/bookmark dari perangkat lain per-item (id + waktu ubah) sebelum menulis */
     await fb.fs.runTransaction(async tx=>{const s=await tx.get(ref);if(s.exists){const r=migB(s.data()),h=mrg(b.hls,r.hls),m=mrg(b.bm,r.bm);if((r.upd||0)>(b.upd||0)){const{sy,...rr}=r;Object.assign(b,rr)}b.hls=h;b.bm=m}tx.set(ref,pay(b))});b.sy=u0}}
   for(const id of S.del){await col.doc(id).delete();fb.st.ref(`users/${p}/books/${id}.epub`).delete().catch(()=>{})}S.del=[];
-  await u.set(clean({shelves:S.shelves,sess:S.sess,target:S.target,ap:S.ap,upd:Date.now()}));S.last=Date.now();S.sync='idle';await persist();if(!q)toast('Sinkronisasi selesai','cloud-check')}
- catch(e){S.sync='err';console.error(e);toast('Sinkron gagal: '+(e.code||e.message),'cloud-off')}ui()}
+  await u.set(clean({shelves:S.shelves,dead:S.dead||{},deadSh:S.deadSh||{},sess:S.sess,target:S.target,ap:S.ap,upd:Date.now()}),{merge:true});S.last=Date.now();S.sync='idle';await persist();if(!q)toast(stWarn?'Progres tersinkron (file EPUB tetap lokal)':'Sinkronisasi selesai','cloud-check')}
+ catch(e){S.sync='err';console.error(e);if(!q)toast('Sinkron gagal: '+(e.code||e.message),'cloud-off')}ui()}
 async function pull(){const u=fb.fs.collection('users').doc(S.user.uid),[bs,st]=await Promise.all([u.collection('books').get(),u.get()]);
- bs.forEach(d=>{const r=migB(d.data()),l=bk(r.id);if(S.del.includes(r.id))return;
+ if(st.exists){const r=st.data();S.dead={...(r.dead||{}),...(S.dead||{})};S.deadSh={...(r.deadSh||{}),...(S.deadSh||{})};dropDead()}
+ bs.forEach(d=>{const r=migB(d.data()),l=bk(r.id);if(S.del.includes(r.id)||(S.dead||{})[r.id])return;
   if(!l){r.sy=r.upd||1;S.books.push(r);return}
   const h=mrg(l.hls,r.hls),m=mrg(l.bm,r.bm),pend=ahead(h,r.hls)||ahead(m,r.bm);
   if((r.upd||0)>(l.upd||0)){const{sy,...rr}=r;Object.assign(l,rr);l.sy=l.upd}
   l.hls=h;l.bm=m;if(pend)l.sy=0});
- if(st.exists){const r=st.data();Object.entries(r.sess||{}).forEach(([k,v])=>{if(!S.sess[k]||v.t>S.sess[k].t)S.sess[k]=v});if((r.upd||0)>S.supd){S.shelves=r.shelves||S.shelves;S.target=r.target||S.target;if(r.ap){S.ap={...S.ap,...r.ap};applyTheme()}}}await persist()}
+ if(st.exists){const r=st.data();Object.entries(r.sess||{}).forEach(([k,v])=>mergeSess(k,v));
+  (r.shelves||[]).forEach(rs0=>{if(!rs0||!rs0.id||S.deadSh[rs0.id])return;const l=S.shelves.find(x=>x.id==rs0.id);
+   if(!l){S.shelves.push({...rs0,ids:rs0.ids||[],sh:shHash(rs0)});return}
+   if((rs0.u||0)>(l.u||0)){l.name=rs0.name;l.ids=rs0.ids||[];l.u=rs0.u;l.sh=shHash(l)}
+   else if((rs0.u||0)==(l.u||0)){const un=[...new Set([...(l.ids||[]),...(rs0.ids||[])])];if(un.length!=(l.ids||[]).length){l.ids=un;l.sh=shHash(l)}}});
+  if((r.upd||0)>S.supd){S.target=r.target||S.target;if(r.ap){S.ap={...S.ap,...r.ap};applyTheme()}}}
+ S.shelves.forEach(x=>x.ids=(x.ids||[]).filter(i=>!(S.dead||{})[i]));await persist()}
 A.sync=async()=>{try{if(S.user&&navigator.onLine)await pull()}catch(e){}push()};
 A.login=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await fb.auth.signInWithPopup(p)}catch(e){if(/popup|operation-not/.test(e.code||''))fb.auth.signInWithRedirect(p);else toast('Gagal masuk','alert-circle')}};
 A.logout=async()=>{await fb.auth.signOut();toast('Berhasil keluar','log-out')};
@@ -849,5 +843,5 @@ addEventListener('online',()=>S.user&&push(true));
 
 /* ---------- Init ---------- */
 render();
-(async()=>{const d=await db.getItem('st');if(d){Object.assign(S,d);S.books.forEach(migB)}else S.shelves=['Favorit','Fiksi','Non-Fiksi','TBR'].map(n=>({id:uid(),name:n,ids:[]}));S.tr={lang:'id',key:'',model:'gemini-2.5-flash',...S.tr};S.tts={rate:1,voice:'',...S.tts};S.ap={th:'',day:'matcha',night:'indigo',auto:false,font:'',...S.ap};applyTheme();S.loaded=true;fbInit();render()})();
+(async()=>{const d=await db.getItem('st');if(d){Object.assign(S,d);S.books.forEach(migB)}else S.shelves=['Favorit','Fiksi','Non-Fiksi','TBR'].map(n=>({id:uid(),name:n,ids:[]}));S.dead=S.dead||{};S.deadSh=S.deadSh||{};S.rs={font:'orig',fs:100,lh:1.6,mg:5,al:'left',th:0,fl:'paginated',...S.rs};S.shelves.forEach(x=>{if(!x.sh){x.sh=shHash(x);x.u=x.u||0}});S.tr={lang:'id',key:'',model:'gemini-2.5-flash',...S.tr};S.tts={rate:1,voice:'',...S.tts};S.ap={th:'',day:'matcha',night:'indigo',auto:false,font:'',...S.ap};applyTheme();S.loaded=true;fbInit();render()})();
 </script></body></html>
