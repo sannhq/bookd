@@ -352,7 +352,7 @@ async function openReader(id,at){const b=bk(id);if(!b)return;let buf=await files
  if(!buf)return toast('File buku belum ada di perangkat ini','alert-circle');
  if(typeof ePub=='undefined')return toast('Mesin pembaca (epub.js) gagal dimuat — cek koneksi lalu muat ulang halaman','alert-circle');migB(b);navPush('reader');const rd=$('#rd');rd.classList.remove('hidden');rd.classList.add('off');$('#rtt').textContent=b.title;
  const fl=S.rs.fl==='scrolled-doc'?'scrolled-doc':'paginated';
- const o=ePub(buf,{openAs:'binary'}),rend=o.renderTo('rv',{width:'100%',height:'100%',flow:fl,spread:'none',manager:fl==='scrolled-doc'?'continuous':'default'});
+ const o=ePub(buf,{openAs:'binary'}),rend=o.renderTo('rv',{width:'100%',height:'100%',flow:fl==='scrolled-doc'?'scrolled':'paginated',spread:'none',manager:fl==='scrolled-doc'?'continuous':'default'});
  /* FIX 1: Inisialisasi first:{} langsung agar tidak pernah undefined */
  R={b,o,rend,n:0,act:Date.now(),toc:[],fl,first:{},jumping:0};
  rend.hooks.content.register(c=>{try{c.addStylesheet('https://fonts.googleapis.com/css2?family=Literata&family=Merriweather&family=DM+Sans&display=swap').catch?.(()=>{})}catch(e){}});
@@ -404,7 +404,11 @@ function tocTab(t='ch'){const b=R.b,cur=hb(R.href),cf=R.cf||'';
  sheet(h+'</div>');R.tt=t}
 A.toc=()=>tocTab();A.toctab=t=>tocTab(t);A.cfil=v=>{R.cf=v;tocTab('nt')};
 /* FIX 2: Lompat bab dengan kunci R.jumping agar tidak looping di mode scroll */
-A.jump=async h=>{closeOv();if(!R||!h)return;R.jumping=1;try{await new Promise(ok=>flip(1,async()=>{try{await R.rend.display(h)}catch(e){}ok()}))}finally{setTimeout(()=>{if(R){R.jumping=0;upd()}},450)}};
+function alignTo(r,h){try{if(R!==r||typeof h!=='string'||h.startsWith('epubcfi'))return;const[href,frag]=h.split('#'),sec=r.o.spine.get(href);if(!sec)return;const m=r.rend.manager,v=m.views.find(sec);if(!v||!v.element)return;
+ let top=v.element.getBoundingClientRect().top;if(frag){try{const loc=v.contents.locationOf('#'+frag);if(loc&&loc.top)top+=loc.top}catch(e){}}
+ const d=top-($('#rv').getBoundingClientRect().top+4);if(Math.abs(d)>2)m.scrollBy(0,d,true)}catch(e){}}
+A.jump=async h=>{closeOv();if(!R||!h)return;const r=R;r.jumping=1;try{await new Promise(ok=>flip(1,async()=>{try{await r.rend.display(h)}catch(e){}ok()}));
+ if(S.rs.fl==='scrolled-doc')[80,350,800].forEach(ms=>setTimeout(()=>alignTo(r,h),ms))}finally{setTimeout(()=>{if(R===r){r.jumping=0;try{const l=r.rend.currentLocation(),c=l?.start?.cfi;if(c&&c!=r.b.cfi){r.b.cfi=c;r.b.lastRead=Date.now();r.b.upd=Date.now();if(r.ready)r.b.progress=Math.max(0,Math.min(1,r.o.locations.percentageFromCfi(c)));save()}}catch(e){}upd()}},1100)}};
 A.jumpc=c=>A.jump(c);A.readat=(id,t)=>openReader(id,t.dataset.k);
 A.delbm=id=>{const x=R.b.bm.find(y=>y.id==id);if(!x)return;x.del=1;x.u=Date.now();annSave();upd();tocTab('bm')};
 A.delnote=id=>{doDelHl(id);tocTab('nt')};
